@@ -1,0 +1,724 @@
+
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+
+<head>
+    <meta charset="UTF-8">
+    <title>Smart Data Cleaner</title>
+    <link rel="stylesheet" type="text/css" href="style.css">
+</head>
+
+<body>
+
+<header>
+    <div class="top-bar">
+        <select id="languageSelect" class="language-select" onchange="changeLanguageFromSelect()">
+            <option value="en">English</option>
+            <option value="ar">العربية</option>
+        </select>
+
+        <a href="login.html" id="loginLink">Login</a>
+    </div>
+
+    <h1 id="mainTitle">Smart Data Cleaner</h1>
+    <p id="subtitle">Clean your data easily.</p>
+
+    <nav>
+        <a href="index.html" id="homeLink">Home</a>
+    </nav>
+</header>
+
+<main>
+
+    <section class="results-box">
+
+        <h2 id="resultsTitle">Analysis Results</h2>
+
+        <p id="fileName">File name: test.xlsx</p>
+
+        <h3 id="summaryTitle">Dataset Summary</h3>
+
+        <p id="rowsLabel">Total Rows: 0</p>
+        <p id="columnsLabel">Total Columns: 0</p>
+
+        <h3 id="issuesTitle">Issues Detected</h3>
+
+        <button type="button"
+                id="detailsButton"
+                onclick="toggleDetails()">
+            Hide Details
+        </button>
+
+        <div id="detailsSection">
+
+            <table border="1">
+
+                <tr>
+                    <th id="issueType">Issue Type</th>
+                    <th id="countTitle">Count</th>
+                </tr>
+
+                <tr id="row-missing">
+                    <td id="missingLabel">Missing Values</td>
+                    <td id="missingCount">0</td>
+                </tr>
+
+                <tr id="row-duplicates">
+                    <td id="duplicateLabel">Duplicate Rows</td>
+                    <td id="duplicateCount">0</td>
+                </tr>
+
+                <tr id="row-formatting">
+                    <td id="formatLabel">Formatting Issues</td>
+                    <td id="formattingCount">0</td>
+                </tr>
+
+                <tr id="row-spaces">
+                    <td id="spacesLabel">Extra Spaces</td>
+                    <td id="spacesCount">0</td>
+                </tr>
+
+            </table>
+
+        </div>
+
+        <br>
+
+        <input type="button"
+               id="cleanButton"
+               value="Clean Data"
+               onclick="cleanData()">
+
+        <p id="statusMessage"></p>
+
+    </section>
+
+</main>
+
+<footer>
+    <p>© 2026 Smart Data Cleaner</p>
+</footer>
+
+
+<script src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js"></script>
+<script src="language.js"></script>
+<script src="data.js"></script>
+
+
+</body>
+<style>
+.results-box {
+    width: 1100px;
+}
+
+#datasetPreview [hidden] {
+    display: none !important;
+}
+
+.preview-legend,
+.preview-pagination {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+    align-items: center;
+    margin: 15px 0;
+}
+
+.preview-pagination {
+    justify-content: space-between;
+}
+
+.preview-table-wrap {
+    overflow: auto;
+    max-height: 500px;
+    border: 1px solid #cbd5e1;
+}
+
+.results-box .dataset-preview {
+    margin: 0;
+    min-width: 100%;
+    width: max-content;
+}
+
+.dataset-preview th,
+.dataset-preview td {
+    min-width: 100px;
+    max-width: 260px;
+    vertical-align: top;
+    overflow-wrap: anywhere;
+}
+
+.dataset-preview thead th {
+    position: sticky;
+    top: 0;
+}
+
+.results-box .dataset-preview tbody th {
+    background: #f1f5f9;
+    color: #334155;
+}
+
+.results-box .dataset-preview td {
+    background: white;
+    color: #172033;
+}
+
+.preview-tag {
+    display: inline-block;
+    padding: 3px 7px;
+    margin: 3px;
+    border: 1px solid currentColor;
+    border-radius: 4px;
+    font-size: 12px;
+}
+
+.preview-missing,
+.results-box td.preview-missing {
+    background: #fee2e2;
+    color: #7f1d1d;
+}
+
+.preview-duplicates,
+.results-box td.preview-duplicates {
+    background: #ede9fe;
+    color: #4c1d95;
+}
+
+.preview-formatting,
+.results-box td.preview-formatting {
+    background: #ffedd5;
+    color: #7c2d12;
+}
+
+.preview-spaces,
+.results-box td.preview-spaces {
+    background: #fef9c3;
+    color: #713f12;
+}
+
+.dataset-preview .preview-cell-value {
+    display: block;
+    background: transparent;
+    color: inherit;
+    padding: 4px;
+    white-space: pre-wrap;
+    text-align: start;
+    max-width: 240px;
+    overflow-wrap: anywhere;
+}
+
+.dataset-preview button.preview-cell-value {
+    text-decoration: underline dotted;
+}
+
+.dataset-preview button:focus-visible {
+    outline: 3px solid #0f766e;
+}
+
+.preview-policy,
+#previewCellDetails {
+    background: #f0fdfa;
+    padding: 12px;
+    line-height: 1.8;
+    overflow-wrap: anywhere;
+}
+
+button:disabled,
+input[type="button"]:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+</style>
+
+<section id="datasetPreview">
+    <h3 id="previewTitle"></h3>
+    <p id="previewHelp"></p>
+
+    <div id="previewLegend" class="preview-legend"></div>
+
+    <p id="previewEmpty" role="status" hidden></p>
+
+    <div id="previewTableWrap"
+         class="preview-table-wrap"
+         tabindex="0"
+         role="region"
+         aria-labelledby="previewTitle">
+
+        <table id="previewTable" class="dataset-preview"></table>
+    </div>
+
+    <nav id="previewPagination" class="preview-pagination">
+        <button type="button" id="previewPrevious"></button>
+        <span id="previewPageLabel" role="status"></span>
+        <button type="button" id="previewNext"></button>
+    </nav>
+
+    <p id="previewCellDetails"
+       role="status"
+       aria-live="polite"></p>
+
+    <p id="previewPolicy" class="preview-policy"></p>
+</section>
+
+<script>
+var previewRows = [];
+var previewOptions = [];
+var previewTypes = [];
+var previewColumns = 0;
+var previewPage = 0;
+var previewSize = 25;
+var previewActiveRow = -1;
+var previewActiveColumn = -1;
+
+function previewElement(id) {
+    return document.getElementById(id);
+}
+
+function previewText(english, arabic) {
+    if (document.documentElement.lang === "ar") return arabic;
+    return english;
+}
+
+function previewEmpty(value) {
+    return value === "" || value === null || value === undefined;
+}
+
+function previewColumnName(column) {
+    var name = "";
+    var number = column + 1;
+
+    while (number > 0) {
+        name = String.fromCharCode(65 + (number - 1) % 26) + name;
+        number = Math.floor((number - 1) / 26);
+    }
+
+    return name;
+}
+
+function previewLabel(type) {
+    if (type === "missing") {
+        return previewText("Missing value", "قيمة مفقودة");
+    }
+
+    if (type === "duplicates") {
+        return previewText("Duplicate row", "صف مكرر");
+    }
+
+    if (type === "formatting") {
+        return previewText("Different data type", "نوع بيانات مختلف");
+    }
+
+    return previewText("Extra spaces", "مسافات زائدة");
+}
+
+function findPreviewDuplicate(row) {
+    for (var previous = 1; previous < row; previous++) {
+        var same = true;
+
+        for (var column = 0; column < previewColumns; column++) {
+            if (previewRows[row][column] !==
+                previewRows[previous][column]) {
+
+                same = false;
+                break;
+            }
+        }
+
+        if (same) return previous;
+    }
+
+    return -1;
+}
+
+function checkPreviewCell(row, column, duplicateRow) {
+    var value = previewRows[row][column];
+    var issues = [];
+
+    if (previewOptions.includes("missing") && previewEmpty(value)) {
+        issues.push("missing");
+    }
+
+    if (previewOptions.includes("formatting") && !previewEmpty(value)) {
+        if ((previewTypes[column] === "number" &&
+             typeof value === "string") ||
+            (previewTypes[column] === "string" &&
+             typeof value === "number")) {
+
+            issues.push("formatting");
+        }
+    }
+
+    if (previewOptions.includes("spaces") &&
+        typeof value === "string" &&
+        value !== value.trim()) {
+
+        issues.push("spaces");
+    }
+
+    if (previewOptions.includes("duplicates") && duplicateRow !== -1) {
+        issues.push("duplicates");
+    }
+
+    return issues;
+}
+
+function previewReason(type, duplicateRow) {
+    if (type === "missing") {
+        return previewText(
+            "This cell has no value.",
+            "هذه الخلية لا تحتوي على قيمة."
+        );
+    }
+
+    if (type === "duplicates") {
+        return previewText(
+            "This row repeats table row " + (duplicateRow + 1) + ".",
+            "هذا الصف يكرر صف الجدول رقم " + (duplicateRow + 1) + "."
+        );
+    }
+
+    if (type === "formatting") {
+        return previewText(
+            "The value differs from the majority number/text type in this column.",
+            "نوع القيمة يختلف عن النوع الأكثر شيوعًا في العمود: نص أو رقم."
+        );
+    }
+
+    return previewText(
+        "There are spaces before or after the value.",
+        "توجد مسافات قبل القيمة أو بعدها."
+    );
+}
+
+function showPreviewCell(row, column) {
+    previewActiveRow = row;
+    previewActiveColumn = column;
+
+    var duplicateRow = findPreviewDuplicate(row);
+    var issues = checkPreviewCell(row, column, duplicateRow);
+    var explanation = previewColumnName(column) + (row + 1) + " — ";
+
+    for (var i = 0; i < issues.length; i++) {
+        explanation += previewReason(issues[i], duplicateRow) + " ";
+    }
+
+    previewElement("previewCellDetails").textContent = explanation;
+}
+
+function previewCellClick() {
+    showPreviewCell(
+        Number(this.dataset.row),
+        Number(this.dataset.column)
+    );
+}
+
+function addPreviewHeading(row, value, scope) {
+    var cell = document.createElement("th");
+    cell.textContent = value;
+    cell.scope = scope;
+    row.appendChild(cell);
+    return cell;
+}
+
+function changePreviewPage(step) {
+    previewPage += step;
+    previewActiveRow = -1;
+    showDataPreview();
+}
+
+function showDataPreview() {
+    var count = Math.max(0, previewRows.length - 1);
+
+    var ready =
+        count > 0 &&
+        previewColumns > 0 &&
+        previewOptions.length > 0;
+
+    var clean = previewElement("cleanButton");
+
+    previewElement("previewTitle").textContent = previewText(
+        "Review your file before correcting it",
+        "راجع ملفك قبل تصحيح الأخطاء"
+    );
+
+    previewElement("previewHelp").textContent = previewText(
+        "First worksheet; start at A1 with a header row. Select a colored cell to see why. Only selected checks are highlighted.",
+        "معاينة الورقة الأولى؛ ابدأ من A1 مع صف للعناوين. اضغط على الخلية الملوّنة لمعرفة السبب. تظهر الفحوصات المختارة فقط."
+    );
+
+    previewElement("previewPrevious").textContent =
+        previewText("Previous", "السابق");
+
+    previewElement("previewNext").textContent =
+        previewText("Next", "التالي");
+
+    previewElement("previewPagination").setAttribute(
+        "aria-label",
+        previewText("Dataset pages", "صفحات البيانات")
+    );
+
+    var legend = previewElement("previewLegend");
+    legend.innerHTML = "";
+
+    for (var i = 0; i < previewOptions.length; i++) {
+        var tag = document.createElement("span");
+
+        tag.className = "preview-tag preview-" + previewOptions[i];
+        tag.textContent = previewLabel(previewOptions[i]);
+
+        legend.appendChild(tag);
+    }
+
+    clean.disabled = !ready;
+
+    clean.value = previewText(
+        "Correct selected issues and download",
+        "تصحيح المشاكل المختارة وتنزيل الملف"
+    );
+
+    previewElement("previewEmpty").hidden = ready;
+
+    previewElement("previewEmpty").textContent = previewText(
+        "No readable data or checks. Return to Home and upload the file again.",
+        "لا توجد بيانات قابلة للعرض أو فحوصات مختارة. ارجع للرئيسية وارفع الملف مرة أخرى."
+    );
+
+    previewElement("previewTableWrap").hidden = !ready;
+    previewElement("previewPagination").hidden = !ready;
+
+   previewElement("previewPolicy").textContent = previewText(
+    "When you click the correction button, we’ll fix the issues based on your selected options: remove extra spaces, convert values to numbers or text to match each column, and remove incomplete or duplicate rows. If text can’t be converted to a number, the cell will be left blank. Your original file stays unchanged. The new file includes data from the first sheet only, without the other sheets, formulas, or formatting.",
+
+    "بعد ما تضغط زر التصحيح، بنصلح المشاكل حسب الخيارات اللي اخترتها: نشيل المسافات الزائدة، ونضبط القيم لتكون أرقامًا أو نصوصًا بما يناسب كل عمود، ونحذف الصفوف الناقصة أو المكررة. إذا ما قدرنا نحوّل نص إلى رقم، بنترك الخلية فارغة. ملفك الأصلي يبقى مثل ما هو. الملف الجديد يحتوي بيانات الشيت الأول فقط، بدون باقي الشيتات أو المعادلات أو التنسيقات."
+);
+
+    previewElement("previewCellDetails").textContent = previewText(
+        "Select a highlighted cell to see the reason here.",
+        "اضغط على خلية ملوّنة لعرض السبب هنا."
+    );
+
+    if (!ready) return;
+
+    var table = previewElement("previewTable");
+    table.innerHTML = "";
+
+    var heading = table.createTHead().insertRow();
+
+    addPreviewHeading(
+        heading,
+        previewText("Table row", "صف الجدول"),
+        "col"
+    );
+
+    for (var c = 0; c < previewColumns; c++) {
+        var title = previewRows[0][c];
+
+        if (previewEmpty(title)) title = "";
+
+        addPreviewHeading(
+            heading,
+            previewColumnName(c) + " · " + title,
+            "col"
+        );
+    }
+
+    var body = table.createTBody();
+    var first = previewPage * previewSize + 1;
+    var last = Math.min(first + previewSize, previewRows.length);
+
+    for (var r = first; r < last; r++) {
+        var row = body.insertRow();
+        var duplicateRow = findPreviewDuplicate(r);
+        var rowTitle = String(r + 1);
+
+        if (previewOptions.includes("duplicates") &&
+            duplicateRow !== -1) {
+
+            rowTitle += " · " + previewLabel("duplicates");
+        }
+
+        addPreviewHeading(row, rowTitle, "row");
+
+        for (var c = 0; c < previewColumns; c++) {
+            var cell = row.insertCell();
+            var issues = checkPreviewCell(r, c, duplicateRow);
+
+            cell.dataset.address = previewColumnName(c) + (r + 1);
+            cell.dataset.issues = issues.join(" ");
+
+            if (issues.length > 0) {
+                cell.className = "preview-" + issues[0];
+            }
+
+            var content;
+
+            if (issues.length > 0) {
+                content = document.createElement("button");
+                content.type = "button";
+                content.dataset.row = r;
+                content.dataset.column = c;
+                content.onclick = previewCellClick;
+            } else {
+                content = document.createElement("span");
+            }
+
+            content.className = "preview-cell-value";
+
+            if (previewEmpty(previewRows[r][c])) {
+                content.textContent = "∅";
+            } else {
+                content.textContent = String(previewRows[r][c]);
+            }
+
+            var reasons = "";
+
+            for (var k = 0; k < issues.length; k++) {
+                reasons += previewReason(
+                    issues[k],
+                    duplicateRow
+                ) + " ";
+            }
+
+            if (issues.length > 0) {
+                content.title = reasons;
+
+                content.setAttribute(
+                    "aria-label",
+                    cell.dataset.address + ": " +
+                    content.textContent + ". " + reasons
+                );
+            }
+
+            cell.appendChild(content);
+
+            for (var k = 0; k < issues.length; k++) {
+                if (issues[k] === "duplicates") continue;
+
+                var badge = document.createElement("span");
+
+                badge.className = "preview-tag preview-" + issues[k];
+                badge.textContent = previewLabel(issues[k]);
+
+                cell.appendChild(badge);
+            }
+        }
+    }
+
+    previewElement("previewPrevious").disabled = previewPage === 0;
+
+    previewElement("previewNext").disabled =
+        (previewPage + 1) * previewSize >= count;
+
+    previewElement("previewPageLabel").textContent =
+        previewText("Table rows ", "صفوف الجدول ") +
+        (first + 1) + "–" + last + " · " +
+        previewText("Page ", "الصفحة ") +
+        (previewPage + 1) + " / " +
+        Math.ceil(count / previewSize);
+
+    if (previewActiveRow !== -1) {
+        showPreviewCell(previewActiveRow, previewActiveColumn);
+    }
+}
+
+function startDataPreview() {
+    try {
+        previewRows = JSON.parse(
+            sessionStorage.getItem("excelRows") || "[]"
+        );
+
+        previewOptions = JSON.parse(
+            sessionStorage.getItem("selectedOptions") || "[]"
+        );
+
+        if (!Array.isArray(previewRows) ||
+            !Array.isArray(previewOptions)) {
+
+            throw Error();
+        }
+
+        for (var i = 0; i < previewRows.length; i++) {
+            if (!Array.isArray(previewRows[i])) throw Error();
+
+            previewColumns = Math.max(
+                previewColumns,
+                previewRows[i].length
+            );
+        }
+
+        var allowed = [
+            "missing",
+            "duplicates",
+            "formatting",
+            "spaces"
+        ];
+
+        var selected = [];
+
+        for (var i = 0; i < allowed.length; i++) {
+            if (previewOptions.includes(allowed[i])) {
+                selected.push(allowed[i]);
+            }
+        }
+
+        previewOptions = selected;
+    } catch (error) {
+        previewRows = [];
+        previewOptions = [];
+        previewColumns = 0;
+    }
+
+    for (var c = 0; c < previewColumns; c++) {
+        var numbers = 0;
+        var strings = 0;
+
+        for (var r = 1; r < previewRows.length; r++) {
+            var value = previewRows[r][c];
+
+            if (previewEmpty(value)) continue;
+
+            if (typeof value === "number") {
+                numbers++;
+            } else if (typeof value === "string") {
+                strings++;
+            }
+        }
+
+        if (numbers > strings) {
+            previewTypes[c] = "number";
+        } else if (strings > numbers) {
+            previewTypes[c] = "string";
+        } else {
+            previewTypes[c] = "";
+        }
+    }
+
+    var clean = previewElement("cleanButton");
+
+    clean.parentNode.insertBefore(
+        previewElement("datasetPreview"),
+        clean
+    );
+
+    previewElement("previewPrevious").onclick = function () {
+        changePreviewPage(-1);
+    };
+
+    previewElement("previewNext").onclick = function () {
+        changePreviewPage(1);
+    };
+
+    previewElement("languageSelect").addEventListener(
+        "change",
+        showDataPreview
+    );
+
+    window.addEventListener("DOMContentLoaded", showDataPreview);
+    window.addEventListener("pageshow", showDataPreview);
+
+    showDataPreview();
+}
+
+startDataPreview();
+</script>
+</html>
