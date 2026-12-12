@@ -1,0 +1,4 @@
+bin/
+obj/
+cleaning.db
+cleaning.db-*
