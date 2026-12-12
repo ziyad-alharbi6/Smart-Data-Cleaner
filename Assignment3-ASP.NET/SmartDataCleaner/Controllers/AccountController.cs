@@ -1,37 +1,32 @@
-﻿
 using Microsoft.AspNetCore.Mvc;
-using Microsoft.AspNetCore.Http;
+using System.ComponentModel.DataAnnotations;
 
 namespace SmartDataCleaner.Controllers
 {
     public class AccountController : Controller
     {
         [HttpPost]
-        public IActionResult Register(string name, string email)
+        public IActionResult Register(string name, string email, string password, string confirmPassword)
         {
             if (string.IsNullOrWhiteSpace(name) ||
-                string.IsNullOrWhiteSpace(email))
+                string.IsNullOrWhiteSpace(email) ||
+                !new EmailAddressAttribute().IsValid(email) ||
+                string.IsNullOrEmpty(password) || password.Length < 6 ||
+                password != confirmPassword)
             {
-                return BadRequest("Name and email are required.");
+                return BadRequest("Enter a valid name, email and matching passwords of at least six characters.");
             }
 
-            // Save the user's name in Session
-            HttpContext.Session.SetString("UserName", name);
-
+            HttpContext.Session.SetString("UserName", name.Trim());
             return RedirectToAction("Welcome");
         }
 
         [HttpGet]
         public IActionResult Welcome()
         {
-            // Read the user's name from Session
-            string? userName =
-                HttpContext.Session.GetString("UserName");
-
+            string? userName = HttpContext.Session.GetString("UserName");
             if (string.IsNullOrEmpty(userName))
-            {
                 return Content("No active session found.");
-            }
 
             return Content("Welcome, " + userName +
                 "! Your name was saved in ASP.NET Session.");

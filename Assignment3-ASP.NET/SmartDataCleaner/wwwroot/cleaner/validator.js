@@ -205,20 +205,8 @@ function validateLogin() {
     }
 
 
-    if (ok === false) {
-        return false;
-    }
-    return true;
-}
-
-
-    alert(message("Login successful!", "تم تسجيل الدخول بنجاح!"));
-
-    if (typeof setLoggedIn === "function") {
-        setLoggedIn(email);
-    }
-
-    window.location.href = "index.html";
+    if (!ok) return false;
+    alert(message("Login form validated (demo only).", "تم التحقق من نموذج الدخول (تجريبي)."));
     return true;
 }
 
@@ -294,13 +282,5 @@ function validateSignup() {
         return false;
     }
 
-    alert(message("Account created successfully!",
-                  "تم إنشاء الحساب بنجاح!"));
-
-    if (typeof setLoggedIn === "function") {
-        setLoggedIn(name);
-    }
-
-    window.location.href = "index.html";
     return true;
 }

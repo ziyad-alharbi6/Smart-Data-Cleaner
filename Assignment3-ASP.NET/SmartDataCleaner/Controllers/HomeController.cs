@@ -8,7 +8,7 @@ namespace SmartDataCleaner.Controllers
     {
         public IActionResult Index()
         {
-            return View();
+            return Redirect("/cleaner/index.html");
         }
 
         public IActionResult Privacy()
