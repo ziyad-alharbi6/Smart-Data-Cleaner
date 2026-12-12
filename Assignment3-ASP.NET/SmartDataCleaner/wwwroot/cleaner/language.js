@@ -22,6 +22,7 @@ function setLanguage(lang) {
     setText("subtitle", "Clean your data easily", "نظّف بياناتك بسهولة", isArabic);
 
     setText("aboutLink", "About Project", "عن المشروع", isArabic);
+    setText("recordsLink", "Cleaning Records", "سجلات التنظيف", isArabic);
     setText("loginLink", "Login", "تسجيل الدخول", isArabic);
     setText("uploadTitle", "Upload Your Dataset", "رفع ملف البيانات", isArabic);
     setText("fileLabel", "Select your Excel file:", "اختر ملف Excel:", isArabic);
@@ -230,31 +231,39 @@ if (fileNameElement) {
     sessionStorage.setItem("siteLanguage", document.documentElement.lang);
 }
 
+var languageChanged = false;
+
+function saveLanguage(language) {
+    languageChanged = true;
+    setLanguage(language);
+    fetch("/Preferences/Language", {
+        method: "POST",
+        body: new URLSearchParams({ language: language }),
+        keepalive: true
+    }).catch(function () {});
+}
+
 function changeLanguage() {
-    if (document.documentElement.lang === "ar") {
-        setLanguage("en");
-    } else {
-        setLanguage("ar");
-    }
+    saveLanguage(document.documentElement.lang === "ar" ? "en" : "ar");
 }
 
 function changeLanguageFromSelect() {
     var select = document.getElementById("languageSelect");
-
-    if (select) {
-        setLanguage(select.value);
-    }
+    if (select) saveLanguage(select.value);
 }
 
-function applySavedLanguage() {
+async function applySavedLanguage() {
     var savedLanguage = sessionStorage.getItem("siteLanguage");
+    if (savedLanguage === "ar" || savedLanguage === "en") setLanguage(savedLanguage);
 
-    if (savedLanguage === "ar" &&
-        document.documentElement.lang === "en") {
-        setLanguage("ar");
+    try {
+        var response = await fetch("/Preferences/Language", { cache: "no-store" });
+        var language = await response.text();
+        if (!languageChanged && response.ok && (language === "ar" || language === "en"))
+            setLanguage(language);
+    } catch (error) {
+        // The existing session preference remains available if the request fails.
     }
-
-    localStorage.removeItem("siteLanguage");
 }
 
 window.addEventListener("DOMContentLoaded", applySavedLanguage);
