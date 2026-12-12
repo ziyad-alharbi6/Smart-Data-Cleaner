@@ -1,0 +1,71 @@
+@model List<SmartDataCleaner.Models.CleaningRecord>
+@{
+    Layout = null;
+}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Cleaning Records - Smart Data Cleaner</title>
+    <link rel="stylesheet" href="/cleaner/style.css">
+    <style>
+        .record-form { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+        .record-list { width: 100%; border-collapse: collapse; margin-top: 16px; }
+        .record-list td, .record-list th { padding: 10px; border-bottom: 1px solid #ccc; text-align: left; }
+    </style>
+</head>
+<body>
+<header>
+    <h1>Smart Data Cleaner</h1>
+    <nav><a href="/cleaner/index.html">Home</a> | <a href="/cleaner/about.html">About Us</a></nav>
+</header>
+<main class="box">
+    <h2>Cleaning Records</h2>
+    <form asp-controller="Records" asp-action="Add" method="post" class="record-form">
+        <label for="fileName">File name:</label>
+        <input id="fileName" name="fileName" required maxlength="200">
+        <label for="notes">Notes:</label>
+        <input id="notes" name="notes" maxlength="1000">
+        <button type="submit">Save record</button>
+    </form>
+    <hr>
+    <form asp-controller="Records" asp-action="Index" method="get" class="record-form">
+        <label for="search">Search:</label>
+        <input id="search" name="search" value="@ViewBag.Search">
+        <button type="submit">Search</button>
+        <a href="/Records">Show all</a>
+    </form>
+    <table class="record-list">
+        <thead><tr><th>ID</th><th>File name and notes</th><th>Delete</th></tr></thead>
+        <tbody>
+        @foreach (var record in Model)
+        {
+            <tr>
+                <td>@record.Id</td>
+                <td>
+                    <form asp-controller="Records" asp-action="Update" method="post" class="record-form">
+                        <input type="hidden" name="id" value="@record.Id">
+                        <input name="fileName" aria-label="File name" value="@record.FileName" required maxlength="200">
+                        <input name="notes" aria-label="Notes" value="@record.Notes" maxlength="1000">
+                        <button type="submit">Update</button>
+                    </form>
+                </td>
+                <td>
+                    <form asp-controller="Records" asp-action="Delete" method="post">
+                        <input type="hidden" name="id" value="@record.Id">
+                        <button type="submit">Delete</button>
+                    </form>
+                </td>
+            </tr>
+        }
+        </tbody>
+    </table>
+    @if (Model.Count == 0)
+    {
+        <p>No cleaning records found.</p>
+    }
+</main>
+<footer><p>Smart Data Cleaner</p></footer>
+</body>
+</html>
