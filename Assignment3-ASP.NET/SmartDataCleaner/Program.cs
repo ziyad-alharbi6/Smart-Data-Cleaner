@@ -1,8 +1,25 @@
+
+using Microsoft.AspNetCore.Authentication.Cookies;
 var builder = WebApplication.CreateBuilder(args);
 
 // Add services to the container.
 builder.Services.AddControllersWithViews();
 builder.Services.AddSingleton<SmartDataCleaner.Models.CleaningDatabase>();
+
+builder.Services.AddSingleton<SmartDataCleaner.Models.UserDatabase>();
+
+builder.Services.AddAuthentication(
+    CookieAuthenticationDefaults.AuthenticationScheme)
+    .AddCookie(options =>
+    {
+        options.LoginPath = "/cleaner/login.html";
+        options.Cookie.Name = "SmartDataCleaner.Auth";
+        options.Cookie.HttpOnly = true;
+        options.Cookie.SecurePolicy = CookieSecurePolicy.Always;
+        options.ExpireTimeSpan = TimeSpan.FromMinutes(30);
+        options.SlidingExpiration = true;
+    });
+
 
 builder.Services.AddDistributedMemoryCache();
 
@@ -28,6 +45,8 @@ app.UseHttpsRedirection();
 app.UseStaticFiles();
 app.UseRouting();
 app.UseSession();
+
+app.UseAuthentication();
 
 app.UseAuthorization();
 

@@ -31,23 +31,32 @@
 
     <h2 id="loginTitle">Login</h2>
 
-    <form>
+
+    <form action="/Account/Login" method="post" onsubmit="return validateLogin()">
+
 
         <label for="email" id="emailLabel">Email:</label>
         <br>
-        <input type="email" id="email" placeholder="Enter your email" required>
+
+        <input type="email" id="email" name="email"
+               placeholder="Enter your email" required>
+
         <p id="emailError" class="warning"></p>
 
         <br><br>
 
         <label for="password" id="passwordLabel">Password:</label>
         <br>
-        <input type="password" id="password" placeholder="Enter your password" required>
+
+        <input type="password" id="password" name="password"
+               placeholder="Enter your password" required>
+
         <p id="passwordError" class="warning"></p>
 
         <br><br>
 
-        <input type="button" id="loginButton" value="Login" onclick="validateLogin()">
+        <input type="submit" id="loginButton" value="Login">
+
 
     </form>
 
@@ -64,6 +73,6 @@
 
 <script src="language.js"></script>
 <script src="validator.js"></script>
-
+<script src="antiforgery.js" defer></script>
 </body>
 </html>

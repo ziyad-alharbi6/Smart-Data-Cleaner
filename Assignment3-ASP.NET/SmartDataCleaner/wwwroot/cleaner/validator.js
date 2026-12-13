@@ -205,9 +205,10 @@ function validateLogin() {
     }
 
 
-    if (!ok) return false;
-    alert(message("Login form validated (demo only).", "تم التحقق من نموذج الدخول (تجريبي)."));
-    return true;
+    
+if (!ok) return false;
+return true;
+
 }
 
 function validateSignup() {

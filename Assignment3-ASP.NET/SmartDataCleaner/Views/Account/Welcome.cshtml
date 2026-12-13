@@ -1,0 +1,26 @@
+@{
+    Layout = null;
+}
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <title>Welcome - Smart Data Cleaner</title>
+    <link rel="stylesheet" href="/cleaner/style.css" />
+</head>
+<body>
+    <main style="text-align:center; padding:40px;">
+        <h2>Welcome, @(User.Identity?.Name)!</h2>
+
+        <p>You are logged in successfully.</p>
+
+        <a href="/cleaner/index.html">Home</a>
+
+        <form action="/Account/Logout" method="post">
+            @Html.AntiForgeryToken()
+            <button type="submit">Logout</button>
+        </form>
+    </main>
+</body>
+</html>

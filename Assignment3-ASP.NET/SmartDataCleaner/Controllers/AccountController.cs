@@ -1,35 +1,164 @@
+using Microsoft.AspNetCore.Antiforgery;
+using Microsoft.AspNetCore.Authentication;
+using Microsoft.AspNetCore.Authentication.Cookies;
+using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
+using SmartDataCleaner.Models;
 using System.ComponentModel.DataAnnotations;
+using System.Security.Claims;
 
 namespace SmartDataCleaner.Controllers
 {
     public class AccountController : Controller
     {
+        private readonly UserDatabase database;
+
+        public AccountController(UserDatabase database)
+        {
+            this.database = database;
+        }
+
+
         [HttpPost]
-        public IActionResult Register(string name, string email, string password, string confirmPassword)
+        [ValidateAntiForgeryToken]
+        public IActionResult Register(
+
+                    string name,
+            string email,
+            string password,
+            string confirmPassword)
         {
             if (string.IsNullOrWhiteSpace(name) ||
+                name.Trim().Length < 3 ||
                 string.IsNullOrWhiteSpace(email) ||
                 !new EmailAddressAttribute().IsValid(email) ||
-                string.IsNullOrEmpty(password) || password.Length < 6 ||
+                string.IsNullOrEmpty(password) ||
+                password.Length < 6 ||
                 password != confirmPassword)
             {
-                return BadRequest("Enter a valid name, email and matching passwords of at least six characters.");
+                return BadRequest("Invalid registration information.");
             }
 
-            HttpContext.Session.SetString("UserName", name.Trim());
+            var user = new UserAccount
+            {
+                FullName = name.Trim(),
+                Email = email.Trim()
+            };
+
+            // Hash the password before saving
+            var hasher = new PasswordHasher<UserAccount>();
+
+            user.PasswordHash =
+                hasher.HashPassword(user, password);
+
+            // Save the account in SQLite
+            bool created = database.CreateUser(user);
+
+            if (!created)
+            {
+                return BadRequest("Email already registered.");
+            }
+
+            // Keep the existing Session functionality
+            HttpContext.Session.SetString(
+                "UserName", user.FullName);
+
+            return Redirect("/cleaner/login.html");
+        }
+
+        
+
+        [HttpGet]
+        [AllowAnonymous]
+        public IActionResult AntiForgeryToken(
+    [FromServices] IAntiforgery antiforgery)
+        {
+            var tokens = antiforgery.GetAndStoreTokens(HttpContext);
+
+            Response.Headers.CacheControl = "no-store";
+
+            return Json(new { token = tokens.RequestToken });
+        }
+
+
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> Login(
+
+            string email, string password)
+        {
+            if (string.IsNullOrWhiteSpace(email) ||
+                string.IsNullOrEmpty(password))
+            {
+                return BadRequest("Email and password are required.");
+            }
+
+            // Find the user in the database
+            var user = database.FindByEmail(email.Trim());
+
+            if (user == null)
+            {
+                return Unauthorized("Invalid email or password.");
+            }
+
+            // Verify the password
+            var hasher = new PasswordHasher<UserAccount>();
+
+            var result = hasher.VerifyHashedPassword(
+                user, user.PasswordHash, password);
+
+            if (result == PasswordVerificationResult.Failed)
+            {
+                return Unauthorized("Invalid email or password.");
+            }
+
+            // Create authentication claims
+            var claims = new List<Claim>
+    {
+        new Claim(ClaimTypes.NameIdentifier, user.Id.ToString()),
+        new Claim(ClaimTypes.Name, user.FullName),
+        new Claim(ClaimTypes.Email, user.Email)
+    };
+
+            var identity = new ClaimsIdentity(
+                claims,
+                CookieAuthenticationDefaults.AuthenticationScheme);
+
+            var principal = new ClaimsPrincipal(identity);
+
+            // Sign in the user
+            await HttpContext.SignInAsync(
+                CookieAuthenticationDefaults.AuthenticationScheme,
+                principal);
+
+            // Save the name in Session
+            HttpContext.Session.SetString("UserName", user.FullName);
+
             return RedirectToAction("Welcome");
         }
 
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> Logout()
+        {
+            // Remove the authentication cookie
+            await HttpContext.SignOutAsync(
+                CookieAuthenticationDefaults.AuthenticationScheme);
+
+            // Clear the current session
+            HttpContext.Session.Clear();
+
+            // Return to the login page
+            return Redirect("/cleaner/login.html");
+        }
+
+        [Authorize]
         [HttpGet]
         public IActionResult Welcome()
         {
-            string? userName = HttpContext.Session.GetString("UserName");
-            if (string.IsNullOrEmpty(userName))
-                return Content("No active session found.");
-
-            return Content("Welcome, " + userName +
-                "! Your name was saved in ASP.NET Session.");
+            return View();
         }
+
     }
 }
