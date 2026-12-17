@@ -3,102 +3,88 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>About Us - Smart Data Cleaner</title>
-    <link rel="stylesheet" href="style.css">
-    <style>
-    .about h2 {
-        color: #2c3e50;
-        border-bottom: 2px solid #1abc9c;
-        padding-bottom: 10px;
-    }
-</style>
+    <title>About - Smart Data Cleaner</title>
+    <link rel="icon" type="image/svg+xml" href="./images/favicon.svg">
+    <link rel="stylesheet" href="./css/style.css?v=16">
+
+    <style>html.language-pending body { visibility: hidden; }</style>
+    <script>
+        // Prevent an English/LTR flash while the page is translated.
+        document.documentElement.classList.add("language-pending");
+        try {
+            var saved = localStorage.getItem("smartDataCleanerPagesLanguage");
+            if (saved === "ar" || saved === "en") {
+                document.documentElement.lang = saved;
+                document.documentElement.dir = saved === "ar" ? "rtl" : "ltr";
+            }
+        } catch (error) {}
+        // Fail open if the translation script cannot load.
+        setTimeout(function () {
+            document.documentElement.classList.remove("language-pending");
+        }, 3000);
+    </script>
 </head>
 <body>
 
-    <header>
-        <div class="top-bar">
-            <select id="languageSelect" class="language-select" onchange="changeLanguageFromSelect()">
-                <option value="en">English</option>
-                <option value="ar">العربية</option>
-            </select>
+    <a class="skip-link" href="#mainContent" id="skipLink">Skip to content</a>
+<header>
+    <a class="brand" href="./index.html"><h1 id="mainTitle">Smart Data Cleaner</h1></a>
+    <nav>
+        <a href="index.html" id="homeLink">Clean data</a>
+        <a href="login.html" id="recordsLink">Full project</a>
+        <a href="about.html" id="aboutPageLink" aria-current="page">About</a>
+    </nav>
+    <div class="top-bar">
+        <select id="languageSelect" class="language-select" aria-label="Language" onchange="changeLanguageFromSelect()">
+            <option value="en">English</option><option value="ar">العربية</option>
+        </select>
+    </div>
+</header>
 
-            <a href="login.html" id="loginLink">Login</a>
-        </div>
+    <main tabindex="-1" id="mainContent" class="about-layout">
+<section class="about" id="about">
+        <h2 id="aboutPageTitle">About</h2>
 
-        <h1 id="mainTitle">Smart Data Cleaner</h1>
-        <p id="subtitle">Clean your data easily.</p>
+        <p id="aboutPara1">A CPIS 358 student project for improving the quality of Excel data.</p>
+        <h3 id="privacyTitle">File privacy</h3>
+        <p id="privacyDescription">Workbooks are processed in your browser. This online demo does not save files or cleaning history to a server.</p>
 
-        <nav>
-            <a href="index.html" id="homeLink">Home</a>
-        </nav>
-    </header>
+        <p id="aboutExtra" data-showing="no" style="display: none;">The full project uses HTML, CSS, JavaScript, ASP.NET Core MVC and SQLite. This online demo runs in the browser and keeps the language preference in your browser.</p>
 
-    <section class="about" id="about">
-        <h2 id="aboutPageTitle">About Us</h2>
-
-        <p id="aboutPara1">
-            Smart Data Cleaner is a student project
-            designed to help users identify common
-            problems in Excel files.
-        </p>
-
-        <p id="aboutPara2">
-            The website focuses on missing values,
-            duplicate rows, formatting issues,
-            and extra spaces.
-        </p>
-
-        <p id="aboutPara3">
-            Our goal is to make data cleaning
-            easier and more understandable.
-        </p>
-
-        <h3 class="highlight" id="featuresTitle">Features</h3>
-
-        <ul>
-            <li id="feature1">Detect missing values</li>
-            <li id="feature2">Find duplicate rows</li>
-            <li id="feature3">Identify formatting issues</li>
-            <li id="feature4">Detect extra spaces</li>
-        </ul>
-
-        <p id="aboutExtra" data-showing="no" style="display: none;">
-            This project was built for the CPIS 358 course using HTML, CSS and JavaScript.
-            The cleaning logic runs entirely in the browser, so the uploaded file never
-            leaves the user's computer.
-        </p>
-
-        <input type="button" id="aboutToggleButton" value="Show More"
+        <input type="button" id="aboutToggleButton" value="Project details"
                onclick="toggleAboutText()">
     </section>
 
-<section class="project-image">
-
-    <h3 id="imageTitle">Data Cleaning Preview</h3>
-
-    <img id="dynamicImage"
-         src="cleaner.jpg"
-         alt="Data Cleaning"
-         width="300">
-
-    <br><br>
-
-    <button type="button"
-            id="changeImageButton"
-            onclick="changeImage()">
-        Change Image
-    </button>
-
+<section class="project-image preview-card">
+    <h3 id="imageTitle">Before and after cleaning</h3>
+    <div class="example-preview-frame">
+        <img id="dynamicImage" src="./images/data-preview.svg" width="600" height="340"
+             alt="Sample spreadsheet with a missing city, a duplicate row and extra spaces."
+             data-cleaned="no" usemap="#cleaner-map">
+    </div>
+    <map name="cleaner-map"><area shape="default" href="index.html" alt="Open Smart Data Cleaner"></map>
+    <div class="example-preview-controls">
+        <span id="previewState" role="status">Before cleaning</span>
+        <button type="button" id="changeImageButton" onclick="changeImage()" aria-controls="dynamicImage">Show cleaned data</button>
+    </div>
 </section>
 
-    
 
-    <footer>
-        <p>© 2026 Smart Data Cleaner</p>
-    </footer>
 
-    <script src="about.js"></script>
-    <script src="language.js"></script>
+    <section class="box about-workflow">
+        <h2 id="workflowTitle">How it works</h2>
+        <div class="workflow-steps">
+            <div class="workflow-step"><strong id="workflowStep1">Upload</strong><p id="workflowDesc1">Choose an Excel file and the issues you want to check.</p></div>
+            <div class="workflow-step"><strong id="workflowStep2">Review</strong><p id="workflowDesc2">Inspect the analysis and highlighted issues in the dataset preview.</p></div>
+            <div class="workflow-step"><strong id="workflowStep3">Clean</strong><p id="workflowDesc3">Download the corrected file. Saved cleaning history is available in the full ASP.NET project.</p></div>
+        </div>
+    </section>
+    </main>
+<footer><p>© 2026 Smart Data Cleaner</p></footer>
 
+    <script src="./js/about.js?v=11"></script>
+
+
+<script src="./js/language.js?v=15"></script>
 </body>
 </html>

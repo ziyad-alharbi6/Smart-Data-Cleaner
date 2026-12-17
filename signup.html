@@ -3,78 +3,58 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Sign Up - Smart Data Cleaner</title>
-    <link rel="stylesheet" href="style.css">
+    <title>Full project - Smart Data Cleaner</title>
+    <link rel="icon" type="image/svg+xml" href="./images/favicon.svg">
+    <link rel="stylesheet" href="./css/style.css?v=16">
+
+    <style>html.language-pending body { visibility: hidden; }</style>
+    <script>
+        // Prevent an English/LTR flash while the page is translated.
+        document.documentElement.classList.add("language-pending");
+        try {
+            var saved = localStorage.getItem("smartDataCleanerPagesLanguage");
+            if (saved === "ar" || saved === "en") {
+                document.documentElement.lang = saved;
+                document.documentElement.dir = saved === "ar" ? "rtl" : "ltr";
+            }
+        } catch (error) {}
+        // Fail open if the translation script cannot load.
+        setTimeout(function () {
+            document.documentElement.classList.remove("language-pending");
+        }, 3000);
+    </script>
 </head>
 <body>
 
+    <a class="skip-link" href="#mainContent" id="skipLink">Skip to content</a>
 <header>
-    <div class="top-bar">
-        <select id="languageSelect" class="language-select" onchange="changeLanguageFromSelect()">
-            <option value="en">English</option>
-            <option value="ar">العربية</option>
-        </select>
-
-        <a href="login.html" id="loginLink">Login</a>
-    </div>
-
-    <h1 id="mainTitle">Smart Data Cleaner</h1>
-    <p id="subtitle">Clean your data easily.</p>
-
+    <a class="brand" href="./index.html"><h1 id="mainTitle">Smart Data Cleaner</h1></a>
     <nav>
-        <a href="index.html" id="homeLink">Home</a>
-        <a href="about.html" id="aboutPageLink">About Us</a>
+        <a href="index.html" id="homeLink">Clean data</a>
+        <a href="login.html" id="recordsLink" aria-current="page">Full project</a>
+        <a href="about.html" id="aboutPageLink">About</a>
     </nav>
+    <div class="top-bar">
+        <select id="languageSelect" class="language-select" aria-label="Language" onchange="changeLanguageFromSelect()">
+            <option value="en">English</option><option value="ar">العربية</option>
+        </select>
+    </div>
 </header>
 
-<main>
-    <section class="login-box">
-        <h2 id="signupTitle">Create Account</h2>
-
-        <form>
-            <label for="name" id="nameLabel">Full Name:</label>
-            <input type="text" id="name" name="name" required>
-            <p id="nameError" class="warning"></p>
-
-            <br><br>
-
-            <label for="email" id="emailLabel">Email:</label>
-            <input type="email" id="email" name="email" required>
-            <p id="emailError" class="warning"></p>
-
-            <br><br>
-
-            <label for="password" id="passwordLabel">Password:</label>
-            <input type="password" id="password" name="password"
-                   minlength="6" required>
-            <p id="passwordError" class="warning"></p>
-
-            <br><br>
-
-            <label for="confirmPassword" id="confirmLabel">Confirm Password:</label>
-            <input type="password" id="confirmPassword" name="confirmPassword"
-                   minlength="6" required>
-            <p id="confirmError" class="warning"></p>
-
-            <br><br>
-
-            <input type="button" id="signupButton" value="Sign Up"
-                   onclick="validateSignup()">
-        </form>
-
-        <p>
-            <span id="haveAccountText">Already have an account?</span>
-            <a href="login.html" id="signupLoginLink">Login</a>
-        </p>
+    <main tabindex="-1" id="mainContent" class="home-main">
+    <section class="box demo-full-project">
+        <h2 id="fullProjectTitle">Full ASP.NET project</h2>
+        <p id="fullProjectText">GitHub Pages hosts the online demo. Excel analysis and cleaning work here, but accounts, database records and saved history need the ASP.NET server.</p>
+        <p id="fullProjectInstructions">To use the full application, open the project in the repository and run it locally with ASP.NET Core.</p>
+        <div class="demo-links">
+            <a class="button-link" id="projectRepository" href="https://github.com/ziyad-alharbi6/Smart-Data-Cleaner/tree/main/Assignment3-ASP.NET/SmartDataCleaner">View full project</a>
+            <a class="button-link demo-secondary" id="returnToDemo" href="index.html">Return to Excel cleaning</a>
+        </div>
     </section>
 </main>
+<footer><p>© 2026 Smart Data Cleaner</p></footer>
 
-<footer>
-    <p>Smart Data Cleaner</p>
-</footer>
 
-<script src="language.js"></script>
-<script src="validator.js"></script>
-
+<script src="./js/language.js?v=15"></script>
 </body>
 </html>

@@ -4,102 +4,111 @@
 
 <head>
     <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Smart Data Cleaner</title>
-    <link rel="stylesheet" href="style.css">
+    <link rel="icon" type="image/svg+xml" href="./images/favicon.svg">
+    <link rel="stylesheet" href="./css/style.css?v=16">
+    <style>html.language-pending body { visibility: hidden; }</style>
+    <script>
+        // Prevent an English/LTR flash while the page is translated.
+        document.documentElement.classList.add("language-pending");
+        try {
+            var saved = localStorage.getItem("smartDataCleanerPagesLanguage");
+            if (saved === "ar" || saved === "en") {
+                document.documentElement.lang = saved;
+                document.documentElement.dir = saved === "ar" ? "rtl" : "ltr";
+            }
+        } catch (error) {}
+        // Fail open if the translation script cannot load.
+        setTimeout(function () {
+            document.documentElement.classList.remove("language-pending");
+        }, 3000);
+    </script>
 </head>
 
 <body>
 
+<a class="skip-link" href="#mainContent" id="skipLink">Skip to content</a>
 <header>
-    <div class="top-bar">
-        <select id="languageSelect" class="language-select" onchange="changeLanguageFromSelect()">
-            <option value="en">English</option>
-            <option value="ar">العربية</option>
-        </select>
-
-        <a href="login.html" id="loginLink">Login</a>
-    </div>
-
-    <h1 id="mainTitle">Smart Data Cleaner</h1>
-    <p id="subtitle">Clean your data easily</p>
-
+    <a class="brand" href="./index.html"><h1 id="mainTitle">Smart Data Cleaner</h1></a>
     <nav>
-        <a href="#about" id="aboutLink">About Project</a>
+        <a href="index.html" id="homeLink" aria-current="page">Clean data</a>
+        <a href="login.html" id="recordsLink">Full project</a>
+        <a href="about.html" id="aboutPageLink">About</a>
     </nav>
+    <div class="top-bar">
+        <select id="languageSelect" class="language-select" aria-label="Language" onchange="changeLanguageFromSelect()">
+            <option value="en">English</option><option value="ar">العربية</option>
+        </select>
+    </div>
 </header>
 
-<section class="project-image">
-    <div class="image-container">
-        <span class="image-label">Excel</span>
+<main tabindex="-1" id="mainContent" class="home-main">
+    <section class="home-intro" id="about">
+        <div>
+            <h2 id="aboutTitle">Clean your Excel data.</h2>
+            <p id="aboutText">Check an Excel file for data quality issues and download a corrected copy.</p>
+            <p class="demo-notice" id="demoNotice">Online demo: Excel cleaning works here. Accounts and saved history are available in the full ASP.NET project.</p>
+        </div>
+        <div class="sheet-example" aria-label="Illustrative spreadsheet with data quality issues">
+            <div class="sheet-caption"><span>sample.xlsx</span><small id="exampleLabel">Example preview</small></div>
+            <table>
+                <thead><tr><th class="row-number"></th><th>A</th><th>B</th><th>C</th></tr></thead>
+                <tbody>
+                    <tr><td class="row-number">1</td><th id="exampleName">Name</th><th id="exampleCity">City</th><th id="exampleScore">Score</th></tr>
+                    <tr><td class="row-number">2</td><td>Ahmed</td><td>Jeddah</td><td>92</td></tr>
+                    <tr><td class="row-number">3</td><td>Khalid</td><td class="cell-missing">—</td><td>85</td></tr>
+                    <tr><td class="row-number">4</td><td class="cell-duplicate">Ahmed</td><td class="cell-duplicate">Jeddah</td><td class="cell-duplicate">92</td></tr>
+                    <tr><td class="row-number">5</td><td class="cell-space"> Faisal </td><td>Riyadh</td><td>88</td></tr>
+                </tbody>
+            </table>
+            <div class="sheet-note" id="exampleNote">Highlighted cells illustrate common data issues.</div>
+            <div class="sample-legend">
+                <span class="sample-key"><i class="key-missing"></i><span id="legendMissing">Missing value</span></span>
+                <span class="sample-key"><i class="key-duplicate"></i><span id="legendDuplicate">Duplicate row</span></span>
+                <span class="sample-key"><i class="key-space"></i><span id="legendSpaces">Extra spaces</span></span>
+            </div>
+        </div>
+    </section>
+    <section class="box home-upload">
+        <div class="workflow-tabs" aria-label="Cleaning workflow">
+            <div class="workflow-tab current" aria-current="step"><span class="step-number">1</span><span id="workflowStep1">Upload</span></div>
+            <div class="workflow-tab"><span class="step-number">2</span><span id="workflowStep2">Review</span></div>
+            <div class="workflow-tab"><span class="step-number">3</span><span id="workflowStep3">Clean</span></div>
+        </div>
+        <div class="upload-content">
+            <h2 id="uploadTitle">Prepare your file</h2>
+            <form id="uploadForm" action="results.html" novalidate>
+                <div class="upload-file">
+                    <label id="fileLabel" for="excelFile">Excel file</label>
+                    <div class="file-picker"><input type="file" id="excelFile" accept=".xlsx,.xls" aria-describedby="fileHint errorMessage" required></div>
+                    <p class="file-hint" id="fileHint">Supported formats: .xlsx and .xls</p>
+                </div>
+                <div class="upload-options">
+                    <h3 id="checkTitle">Checks to run</h3>
+                    <div class="check-options" role="group" aria-labelledby="checkTitle">
+                        <label class="check-option"><input type="checkbox" value="missing"><span><span class="option-name" id="missingLabel">Missing values</span><span class="option-desc" id="missingDesc">Find rows with blank cells.</span></span></label>
+                        <label class="check-option"><input type="checkbox" value="duplicates"><span><span class="option-name" id="duplicateLabel">Duplicate rows</span><span class="option-desc" id="duplicateDesc">Identify repeated records.</span></span></label>
+                        <label class="check-option"><input type="checkbox" value="formatting"><span><span class="option-name" id="formatLabel">Mixed data types</span><span class="option-desc" id="formatDesc">Find inconsistent column data types.</span></span></label>
+                        <label class="check-option"><input type="checkbox" value="spaces"><span><span class="option-name" id="spacesLabel">Extra spaces</span><span class="option-desc" id="spacesDesc">Find leading and trailing spaces in text.</span></span></label>
+                    </div>
+                </div>
+                <p id="errorMessage" role="alert"></p>
+                <div class="upload-actions">
+                    <p id="uploadPrivacy">Your file is processed in your browser.</p>
+                    <input type="submit" id="analyzeButton" value="Analyze file">
+                </div>
+            </form>
+        </div>
+    </section>
+</main>
+<footer><p>© 2026 Smart Data Cleaner</p></footer>
 
-        <img src="cleaner.jpg"
-             alt="Excel Data Cleaning"
-             usemap="#cleaner-map"
-             width="300">
+<script defer src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js"></script>
 
-        <map name="cleaner-map">
-            <area shape="rect"
-                  coords="0,0,300,200"
-                  href="about.html"
-                  alt="About Us">
-        </map>
-    </div>
-</section>
-
-<section class="box">
-    <h2 id="uploadTitle">Upload Your Dataset</h2>
-
-    <p id="fileLabel">Select your Excel file:</p>
-
-    <form id="uploadForm" action="results.html" novalidate>
-        <input type="file" id="excelFile" accept=".xlsx,.xls" required>
-
-        <br><br>
-
-        <h3 id="checkTitle">Choose what you want to check:</h3>
-
-        <input type="checkbox" value="missing">
-        <label id="missingLabel">Missing Values</label>
-
-        <br>
-
-        <input type="checkbox" value="duplicates">
-        <label id="duplicateLabel">Duplicate Rows</label>
-
-        <br>
-
-        <input type="checkbox" value="formatting">
-        <label id="formatLabel">Formatting Issues</label>
-
-        <br>
-
-        <input type="checkbox" value="spaces">
-        <label id="spacesLabel">Extra Spaces</label>
-
-        <br><br>
-
-        <input type="submit" id="analyzeButton" value="Analyze Data">
-        <p id="errorMessage"></p>
-    </form>
-</section>
-
-<section class="about" id="about">
-    <h2 id="aboutTitle">What is Smart Data Cleaner?</h2>
-
-    <p id="aboutText">
-        Smart Data Cleaner is a web application that helps users
-        detect common data quality problems in Excel files.
-    </p>
-</section>
-
-<footer>
-    <p>© 2026 Smart Data Cleaner</p>
-</footer>
-
-<script src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js"></script>
-<script src="language.js"></script>
-<script src="data.js"></script>
+<script src="./js/data.js?v=15"></script>
 
 
+<script src="./js/language.js?v=15"></script>
 </body>
 </html>
