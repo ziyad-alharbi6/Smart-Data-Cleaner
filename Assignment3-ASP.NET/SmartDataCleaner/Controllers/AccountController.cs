@@ -60,10 +60,6 @@ namespace SmartDataCleaner.Controllers
                 return Redirect("/cleaner/signup.html?error=duplicate");
             }
 
-            // Keep the existing Session functionality
-            HttpContext.Session.SetString(
-                "UserName", user.FullName);
-
             return Redirect("/cleaner/login.html?registered=1");
         }
 
@@ -167,6 +163,17 @@ namespace SmartDataCleaner.Controllers
         {
             if (!int.TryParse(User.FindFirstValue(ClaimTypes.NameIdentifier), out int userId))
                 return Challenge();
+
+            // Retrieve the display name from the session for the signed-in user.
+            var accountName = User.Identity?.Name ?? "";
+            var sessionName = HttpContext.Session.GetString("UserName");
+            if (sessionName != accountName)
+            {
+                // Restore the session if it expired or belongs to a different login.
+                sessionName = accountName;
+                HttpContext.Session.SetString("UserName", sessionName);
+            }
+            ViewData["DisplayName"] = sessionName;
 
             return View(cleaningDatabase.Search(userId, ""));
         }

@@ -7,7 +7,7 @@
     var runs = Model.Count(r => r.IssuesFixed.HasValue);
     var actions = Model.Sum(r => (long)(r.IssuesFixed ?? 0));
     var latest = Model.Take(5).ToList();
-    var displayName = User.Identity?.Name ?? "";
+    var displayName = ViewData["DisplayName"] as string ?? User.Identity?.Name ?? "";
     var email = User.FindFirstValue(ClaimTypes.Email) ?? "";
 }
 <!DOCTYPE html>
