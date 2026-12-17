@@ -46,12 +46,14 @@ function validateExcel() {
     sessionStorage.setItem("uploadedFileName", fileName);
 
     error.textContent = "";
+    delete error.dataset.message;
     return true;
 }
 
 
 function showError(message) {
     var error = document.getElementById("errorMessage");
+    var originalMessage = message;
     var isArabic = document.documentElement.lang === "ar";
 
     if (isArabic) {
@@ -61,11 +63,18 @@ function showError(message) {
             message = "يسمح فقط بملفات Excel.";
         } else if (message === "Please select at least one option.") {
             message = "الرجاء اختيار مشكلة واحدة على الأقل.";
+        } else if (message === "Excel library could not be loaded.") {
+            message = "تعذر تحميل مكتبة Excel. أعد تحميل الصفحة.";
+        } else if (message === "Unable to read the Excel file.") {
+            message = "تعذرت قراءة ملف Excel. تأكد من سلامة الملف.";
+        } else if (message === "The file has no data rows.") {
+            message = "لا يحتوي الملف على صفوف بيانات.";
         }
     }
 
     error.textContent = message;
-    error.style.color = "red";
+    error.dataset.message = originalMessage;
+
 }
 
 
@@ -81,10 +90,15 @@ if (uploadForm) {
             return;
         }
 
-        await readExcelFile();
-
-        if (sessionStorage.getItem("totalRows") !== null) {
-            window.location.href = "results.html";
+        var button = document.getElementById("analyzeButton");
+        button.disabled = true;
+        try {
+            await readExcelFile();
+            if (sessionStorage.getItem("totalRows") !== null) {
+                window.location.href = "results.html";
+            }
+        } finally {
+            button.disabled = false;
         }
     };
 }
@@ -99,6 +113,7 @@ function toggleDetails() {
 
     if (details.style.display === "none") {
         details.style.display = "block";
+        button.setAttribute("aria-expanded", "true");
 
         if (isArabic) {
             button.textContent = "إخفاء التفاصيل";
@@ -107,6 +122,7 @@ function toggleDetails() {
         }
     } else {
         details.style.display = "none";
+        button.setAttribute("aria-expanded", "false");
 
         if (isArabic) {
             button.textContent = "إظهار التفاصيل";
@@ -118,7 +134,7 @@ function toggleDetails() {
 
 
 
-function cleanData() {
+async function cleanData() {
     var message = document.getElementById("statusMessage");
     var isArabic = document.documentElement.lang === "ar";
 
@@ -126,7 +142,7 @@ function cleanData() {
         message.textContent = isArabic
             ? "تعذر تحميل مكتبة Excel."
             : "Excel library could not be loaded.";
-        message.style.color = "red";
+        message.className = "is-error";
         return;
     }
 
@@ -137,7 +153,7 @@ function cleanData() {
         message.textContent = isArabic
             ? "لا توجد بيانات لتنظيفها."
             : "No data available for cleaning.";
-        message.style.color = "red";
+        message.className = "is-error";
         return;
     }
 
@@ -145,6 +161,11 @@ function cleanData() {
         var rows = JSON.parse(savedData);
         var options = JSON.parse(savedOptions);
 
+        if (!rows.length) {
+            message.textContent = isArabic ? "الملف فارغ." : "The file is empty.";
+            message.className = "is-error";
+            return;
+        }
         var cleanedRows = [];
 
         for (var i = 0; i < rows.length; i++) {
@@ -174,7 +195,7 @@ function cleanData() {
         }
 
         if (options.includes("formatting")) {
-            var totalColumns = cleanedRows[0].length;
+            var totalColumns = Math.max(...cleanedRows.map(function (row) { return row.length; }));
 
             for (var j = 0; j < totalColumns; j++) {
                 var numberCount = 0;
@@ -226,7 +247,7 @@ function cleanData() {
             var withoutMissing = [];
             withoutMissing.push(cleanedRows[0]);
 
-            var totalColumns = cleanedRows[0].length;
+            var totalColumns = Math.max(...cleanedRows.map(function (row) { return row.length; }));
 
             for (var i = 1; i < cleanedRows.length; i++) {
                 var hasMissing = false;
@@ -313,13 +334,22 @@ function cleanData() {
         
         // Save cleaning numbers for language switching
         message.dataset.cleaned = "yes";
+        var steps = document.querySelectorAll("#resultSteps .workflow-tab");
+        if (steps.length === 3) {
+            steps[1].classList.remove("current");
+            steps[1].classList.add("done");
+            steps[1].removeAttribute("aria-current");
+            steps[2].classList.add("current");
+            steps[2].setAttribute("aria-current", "step");
+        }
         message.dataset.missing = missingRemoved;
         message.dataset.duplicates = duplicatesRemoved;
         message.dataset.formatting = formattingFixed;
         message.dataset.spaces = spacesCleaned;
 
 
-        message.style.color = "green";
+        message.className = "is-success";
+        await saveCleaningHistory(originalName, missingRemoved, duplicatesRemoved, formattingFixed, spacesCleaned);
 
 
 
@@ -328,7 +358,7 @@ function cleanData() {
             ? "حدث خطأ أثناء تنظيف الملف."
             : "An error occurred while cleaning the file.";
 
-        message.style.color = "red";
+        message.className = "is-error";
         console.error(error);
     }
 }
@@ -374,14 +404,15 @@ async function readExcelFile() {
             defval: ""
         });
         
+        if (rows.length < 2) { showError("The file has no data rows."); return; }
         sessionStorage.setItem(
             "excelRows",
             JSON.stringify(rows)
         );
 
         
-console.log("Excel Data:", rows);
-console.log("First 7 Rows:", rows.slice(0, 7));
+
+
 
 
         var totalRows = Math.max(rows.length - 1, 0);
@@ -491,6 +522,7 @@ console.log("First 7 Rows:", rows.slice(0, 7));
 
 
     } catch (error) {
+        sessionStorage.removeItem("totalRows");
         showError("Unable to read the Excel file.");
         console.error(error);
     }
@@ -586,3 +618,36 @@ showSelectedIssues();
 
 
 
+
+async function saveCleaningHistory(fileName, missing, duplicates, formatting, spaces) {
+    var status = document.getElementById("historyStatus");
+    if (!status) return;
+    var ar = document.documentElement.lang === "ar";
+    try {
+        var account = await fetch("/Account/Status", { cache: "no-store" });
+        if (!account.ok) throw new Error("Account request failed");
+        if (!(await account.json()).signedIn) {
+            status.textContent = ar ? "سجل الدخول لحفظ عمليات التنظيف." : "Sign in to save cleaning history.";
+            return;
+        }
+        var tokenResponse = await fetch("/Account/AntiForgeryToken", { cache: "no-store" });
+        if (!tokenResponse.ok) throw new Error("Token request failed");
+        var token = (await tokenResponse.json()).token;
+        var notes = "Missing rows: " + missing + "; Duplicate rows: " + duplicates +
+            "; Type corrections: " + formatting + "; Trimmed cells: " + spaces;
+        var response = await fetch("/Records/SaveResult", {
+            method: "POST",
+            redirect: "error",
+            body: new URLSearchParams({
+                __RequestVerificationToken: token,
+                fileName: fileName,
+                notes: notes,
+                issuesFixed: missing + duplicates + formatting + spaces
+            })
+        });
+        if (response.status !== 204) throw new Error("History request failed");
+        status.textContent = ar ? "تم حفظ سجل التنظيف." : "Cleaning history saved.";
+    } catch (error) {
+        status.textContent = ar ? "تم تنزيل الملف، لكن تعذر حفظ السجل." : "File downloaded, but history could not be saved.";
+    }
+}
