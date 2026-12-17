@@ -8,8 +8,9 @@ public class RecordsController(CleaningDatabase database) : Controller
     [HttpGet]
     public IActionResult Index(string? search)
     {
-        ViewBag.Search = search ?? "";
-        return View(database.Search(search ?? ""));
+        var keyword = search?.Trim() ?? "";
+        ViewBag.Search = keyword;
+        return View(database.Search(keyword));
     }
 
     [HttpPost]

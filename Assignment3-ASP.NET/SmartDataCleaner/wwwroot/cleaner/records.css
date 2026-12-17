@@ -1,0 +1,75 @@
+/* Cleaning Records page only. Reuses the site's existing color palette. */
+.box.records-page {
+    width: 1100px;
+    max-width: calc(100% - 32px);
+    padding: 30px;
+    color: #2c3e50;
+    box-shadow: 0 2px 12px rgba(44, 62, 80, .14);
+}
+
+.records-page h2 { margin: 0 0 8px; }
+.records-description { margin: 0 0 24px; color: #526475; }
+.records-section { border: 1px solid #dce4e9; border-radius: 8px; padding: 20px; margin-top: 20px; }
+.records-section h3 { margin: 0 0 16px; font-size: 18px; }
+
+.record-form, .record-search {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.5fr) auto;
+    align-items: end;
+    gap: 14px;
+}
+.record-search { grid-template-columns: minmax(0, 1fr) auto auto; }
+.record-field { display: flex; flex-direction: column; gap: 7px; min-width: 0; }
+.record-field label { font-size: 14px; font-weight: bold; }
+
+.records-page input:not([type="hidden"]), .records-page textarea {
+    box-sizing: border-box;
+    width: 100%;
+    min-width: 0;
+    padding: 10px 12px;
+    border: 1px solid #aebbc5;
+    border-radius: 5px;
+    font: inherit;
+    font-size: 14px;
+    color: #2c3e50;
+    background: white;
+}
+.records-page textarea { resize: vertical; min-height: 42px; }
+.records-page input:focus, .records-page textarea:focus {
+    outline: 2px solid #1abc9c;
+    outline-offset: 1px;
+}
+.records-page button, .record-reset { min-height: 40px; white-space: nowrap; box-sizing: border-box; }
+.record-reset {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 9px 14px;
+    border: 1px solid #aebbc5;
+    border-radius: 5px;
+    color: #2c3e50;
+    text-decoration: none;
+    font-size: 14px;
+}
+.record-reset:hover { background: #f4f7f9; }
+.record-count { color: #526475; font-size: 14px; margin: 18px 0 12px; }
+.record-table-wrap { overflow-x: auto; border: 1px solid #dce4e9; border-radius: 6px; }
+.record-list { width: 100%; min-width: 690px; border-collapse: collapse; }
+.record-list th, .record-list td { padding: 12px; text-align: left; vertical-align: middle; }
+.record-list th { background: #2c3e50; color: white; font-size: 14px; }
+.record-list th:nth-child(2) { width: 30%; }
+.record-list th:nth-child(3) { width: 40%; }
+.record-list tbody tr + tr td { border-top: 1px solid #dce4e9; }
+.record-list tbody tr:nth-child(even) { background: #f4f7f9; }
+.record-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+.record-actions form { margin: 0; }
+.records-page .record-delete { color: #a12b2b; background: white; border: 1px solid #a12b2b; }
+.records-page .record-delete:hover { background: #a12b2b; color: white; }
+.record-empty { text-align: center; background: #f4f7f9; padding: 24px; border-radius: 6px; }
+
+@media (max-width: 720px) {
+    .box.records-page { width: auto; padding: 18px; margin: 24px auto; }
+    .records-section { padding: 15px; }
+    .record-form, .record-search { grid-template-columns: minmax(0, 1fr); }
+    .record-search button, .record-form button, .record-reset { width: 100%; }
+}

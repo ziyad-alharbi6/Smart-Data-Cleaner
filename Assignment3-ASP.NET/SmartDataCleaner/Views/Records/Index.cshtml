@@ -9,62 +9,86 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Cleaning Records - Smart Data Cleaner</title>
     <link rel="stylesheet" href="/cleaner/style.css">
-    <style>
-        .record-form { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
-        .record-list { width: 100%; border-collapse: collapse; margin-top: 16px; }
-        .record-list td, .record-list th { padding: 10px; border-bottom: 1px solid #ccc; text-align: left; }
-    </style>
+    <link rel="stylesheet" href="/cleaner/records.css">
 </head>
 <body>
 <header>
     <h1>Smart Data Cleaner</h1>
     <nav><a href="/cleaner/index.html">Home</a> | <a href="/cleaner/about.html">About Us</a></nav>
 </header>
-<main class="box">
+<main class="box records-page">
     <h2>Cleaning Records</h2>
-    <form asp-controller="Records" asp-action="Add" method="post" class="record-form">
-        <label for="fileName">File name:</label>
-        <input id="fileName" name="fileName" required maxlength="200">
-        <label for="notes">Notes:</label>
-        <input id="notes" name="notes" maxlength="1000">
-        <button type="submit">Save record</button>
-    </form>
-    <hr>
-    <form asp-controller="Records" asp-action="Index" method="get" class="record-form">
-        <label for="search">Search:</label>
-        <input id="search" name="search" value="@ViewBag.Search">
-        <button type="submit">Search</button>
-        <a href="/Records">Show all</a>
-    </form>
-    <table class="record-list">
-        <thead><tr><th>ID</th><th>File name and notes</th><th>Delete</th></tr></thead>
-        <tbody>
-        @foreach (var record in Model)
+    <p class="records-description">Save, search, update and delete your cleaning records.</p>
+
+    <section class="records-section" aria-labelledby="add-title">
+        <h3 id="add-title">Add a record</h3>
+        <form asp-controller="Records" asp-action="Add" method="post" class="record-form">
+            <div class="record-field">
+                <label for="fileName">File name</label>
+                <input id="fileName" name="fileName" placeholder="e.g. sales.xlsx" required maxlength="200">
+            </div>
+            <div class="record-field">
+                <label for="notes">Notes (optional)</label>
+                <textarea id="notes" name="notes" rows="2" maxlength="1000" placeholder="Describe the cleaning performed"></textarea>
+            </div>
+            <button type="submit">Save record</button>
+        </form>
+    </section>
+
+    <section class="records-section" aria-labelledby="records-title">
+        <h3 id="records-title">Saved records</h3>
+        <form asp-controller="Records" asp-action="Index" method="get" class="record-search">
+            <div class="record-field">
+                <label for="search">Search by file name or notes</label>
+                <input id="search" name="search" value="@ViewBag.Search" placeholder="Enter a keyword">
+            </div>
+            <button type="submit">Search</button>
+            <a class="record-reset" href="/Records">Show all</a>
+        </form>
+        <p class="record-count" role="status">@Model.Count record(s) found.</p>
+
+        @if (Model.Count == 0)
         {
-            <tr>
-                <td>@record.Id</td>
-                <td>
-                    <form asp-controller="Records" asp-action="Update" method="post" class="record-form">
-                        <input type="hidden" name="id" value="@record.Id">
-                        <input name="fileName" aria-label="File name" value="@record.FileName" required maxlength="200">
-                        <input name="notes" aria-label="Notes" value="@record.Notes" maxlength="1000">
-                        <button type="submit">Update</button>
-                    </form>
-                </td>
-                <td>
-                    <form asp-controller="Records" asp-action="Delete" method="post">
-                        <input type="hidden" name="id" value="@record.Id">
-                        <button type="submit">Delete</button>
-                    </form>
-                </td>
-            </tr>
+            <p class="record-empty">No cleaning records found.</p>
         }
-        </tbody>
-    </table>
-    @if (Model.Count == 0)
-    {
-        <p>No cleaning records found.</p>
-    }
+        else
+        {
+            <div class="record-table-wrap" role="region" aria-label="Cleaning records table" tabindex="0">
+                <table class="record-list">
+                    <thead>
+                        <tr><th scope="col">ID</th><th scope="col">File name</th><th scope="col">Notes</th><th scope="col">Actions</th></tr>
+                    </thead>
+                    <tbody>
+                    @foreach (var record in Model)
+                    {
+                        var formId = $"update-{record.Id}";
+                        <tr>
+                            <td>@record.Id</td>
+                            <td>
+                                <input name="fileName" form="@formId" aria-label="File name for record @record.Id" value="@record.FileName" required maxlength="200">
+                            </td>
+                            <td>
+                                <textarea name="notes" form="@formId" aria-label="Notes for record @record.Id" rows="2" maxlength="1000">@record.Notes</textarea>
+                            </td>
+                            <td>
+                                <div class="record-actions">
+                                    <form id="@formId" asp-controller="Records" asp-action="Update" method="post">
+                                        <input type="hidden" name="id" value="@record.Id">
+                                        <button type="submit">Update</button>
+                                    </form>
+                                    <form asp-controller="Records" asp-action="Delete" method="post">
+                                        <input type="hidden" name="id" value="@record.Id">
+                                        <button type="submit" class="record-delete">Delete</button>
+                                    </form>
+                                </div>
+                            </td>
+                        </tr>
+                    }
+                    </tbody>
+                </table>
+            </div>
+        }
+    </section>
 </main>
 <footer><p>Smart Data Cleaner</p></footer>
 </body>
