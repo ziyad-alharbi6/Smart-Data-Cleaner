@@ -7,6 +7,7 @@ public class PreferencesController : Controller
     [HttpGet]
     public IActionResult Language()
     {
+        Response.Headers.CacheControl = "no-store";
         var language = Request.Cookies["SiteLanguage"];
         return Content(language == "ar" ? "ar" : language == "en" ? "en" : "");
     }
