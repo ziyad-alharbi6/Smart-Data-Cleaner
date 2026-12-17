@@ -1,26 +1,121 @@
+@model List<SmartDataCleaner.Models.CleaningRecord>
+@using System.Security.Claims
 @{
     Layout = null;
+    bool ar = Context.Request.Cookies["SiteLanguage"] == "ar";
+    string T(string en, string arabic) => ar ? arabic : en;
+    var runs = Model.Count(r => r.IssuesFixed.HasValue);
+    var actions = Model.Sum(r => (long)(r.IssuesFixed ?? 0));
+    var latest = Model.Take(5).ToList();
+    var displayName = User.Identity?.Name ?? "";
+    var email = User.FindFirstValue(ClaimTypes.Email) ?? "";
 }
-
 <!DOCTYPE html>
-<html lang="en">
+<html lang="@(ar ? "ar" : "en")" dir="@(ar ? "rtl" : "ltr")">
 <head>
-    <meta charset="utf-8" />
-    <title>Welcome - Smart Data Cleaner</title>
-    <link rel="stylesheet" href="/cleaner/style.css" />
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>@T("Account", "الحساب") - Smart Data Cleaner</title>
+    <link rel="icon" type="image/svg+xml" href="/cleaner/favicon.svg">
+    <link rel="stylesheet" href="/cleaner/style.css?v=16">
+    <link rel="stylesheet" href="/cleaner/account.css?v=10">
 </head>
-<body>
-    <main style="text-align:center; padding:40px;">
-        <h2>Welcome, @(User.Identity?.Name)!</h2>
+<body class="dashboard-body">
+<a class="skip-link" href="#mainContent">@T("Skip to content", "انتقل إلى المحتوى")</a>
+<header>
+    <a class="brand" href="/cleaner/index.html"><h1>@T("Smart Data Cleaner", "منظف البيانات الذكي")</h1></a>
+    <nav>
+        <a href="/cleaner/index.html">@T("Clean data", "تنظيف البيانات")</a>
+        <a href="/Records">@T("History", "السجل")</a>
+        <a href="/cleaner/about.html">@T("About", "عن المشروع")</a>
+    </nav>
+    <div class="top-bar">
+        <select class="language-select" aria-label="@T("Language", "اللغة")" onchange="changePageLanguage(this.value)">
+            <option value="en" selected="@(!ar)">English</option>
+            <option value="ar" selected="@ar">العربية</option>
+        </select>
+        <a href="/Account/Welcome" aria-current="page">@displayName</a>
+    </div>
+</header>
+<main tabindex="-1" id="mainContent" class="dashboard">
+    <p id="preferenceError" class="preference-error" role="alert" hidden>@T("Unable to save language. Try again.", "تعذر حفظ اللغة. حاول مرة أخرى.")</p>
+    <div class="dashboard-heading">
+        <div>
 
-        <p>You are logged in successfully.</p>
+            <h2>@T("Account overview", "نظرة عامة على الحساب")</h2>
 
-        <a href="/cleaner/index.html">Home</a>
+        </div>
+        <a class="button-link" href="/cleaner/index.html"><span class="dash-plus" aria-hidden="true">+</span>@T("Clean a file", "تنظيف ملف")</a>
+    </div>
+    <section class="dashboard-stats" aria-label="@T("Cleaning statistics", "إحصائيات التنظيف")">
+        <div class="dashboard-stat stat-records">
+            <div class="stat-label">@T("Saved records", "السجلات المحفوظة")</div>
+            <strong>@Model.Count</strong>
+            <p>@T("All records in your history", "جميع السجلات في حسابك")</p>
+        </div>
+        <div class="dashboard-stat stat-runs">
+            <div class="stat-label">@T("Cleaning runs", "عمليات التنظيف")</div>
+            <strong>@runs</strong>
+            <p>@T("Automatically saved results", "نتائج التنظيف المحفوظة تلقائياً")</p>
+        </div>
+        <div class="dashboard-stat stat-actions">
+            <div class="stat-label">@T("Cleaning actions", "إجراءات التنظيف")</div>
+            <strong>@actions</strong>
+            <p>@T("Corrections across saved results", "التصحيحات في النتائج المحفوظة")</p>
+        </div>
+    </section>
+    <div class="dashboard-content">
+        <section class="dashboard-panel dashboard-activity">
+            <div class="dashboard-panel-heading">
+                <div><h3>@T("Recent activity", "النشاط الأخير")</h3></div>
+                <a class="dash-text-link" href="/Records">@T("View all history", "عرض السجل") <span aria-hidden="true">@(ar ? "←" : "→")</span></a>
+            </div>
+            @if (latest.Count == 0)
+            {
+                <div class="dashboard-empty">
+                    <img src="/cleaner/file-mark.svg" width="32" height="36" alt="">
+                    <strong>@T("No records yet", "لا توجد سجلات بعد")</strong>
+                    <p>@T("Analyze and clean an Excel file to start your history.", "حلل ملف Excel ونظفه لبدء سجلك.")</p>
+                    <a href="/cleaner/index.html">@T("Choose an Excel file", "اختر ملف Excel")</a>
+                </div>
+            }
+            else
+            {
+                <div class="dashboard-table-wrap">
+                    <table class="dashboard-table">
+                        <thead><tr><th scope="col">@T("File", "الملف")</th><th scope="col">@T("Source", "المصدر")</th><th scope="col">@T("Actions", "الإجراءات")</th><th scope="col">@T("Saved (UTC)", "تاريخ الحفظ (UTC)")</th></tr></thead>
+                        <tbody>
+                        @foreach (var record in latest)
+                        {
+                            <tr>
+                                <td data-label='@T("File", "الملف")'><div class="dash-file"><img src="/cleaner/file-mark.svg" alt="" width="20" height="23"><span>@record.FileName</span></div></td>
+                                <td data-label='@T("Source", "المصدر")'><span class="record-source @(record.IssuesFixed.HasValue ? "source-cleaned" : "source-manual")">@(record.IssuesFixed.HasValue ? T("Cleaning result", "نتيجة تنظيف") : T("Manual record", "سجل يدوي"))</span></td>
+                                <td data-label='@T("Actions", "الإجراءات")'>@(record.IssuesFixed?.ToString() ?? "—")</td>
+                                <td data-label='@T("Saved (UTC)", "تاريخ الحفظ (UTC)")'><span dir="ltr" class="dash-date">@record.CreatedAt</span></td>
+                            </tr>
+                        }
+                        </tbody>
+                    </table>
+                </div>
+            }
 
-        <form action="/Account/Logout" method="post">
-            @Html.AntiForgeryToken()
-            <button type="submit">Logout</button>
-        </form>
-    </main>
+        </section>
+        <div class="dashboard-settings">
+            <section class="dashboard-panel dashboard-profile-panel">
+                <h3>@T("Profile", "الملف الشخصي")</h3>
+                <div class="dashboard-profile">
+                    <div class="dashboard-avatar"><img src="/cleaner/profile.svg" alt="" width="30" height="30"></div>
+                    <div><strong>@displayName</strong><p><span dir="ltr">@email</span></p></div>
+                </div>
+                <form action="/Account/Logout" method="post" class="dashboard-logout">
+                    @Html.AntiForgeryToken()
+                    <button class="logout-button" type="submit">@T("Sign out", "تسجيل الخروج")</button>
+                </form>
+            </section>
+        </div>
+    </div>
+</main>
+<footer><p>© 2026 Smart Data Cleaner</p></footer>
+<script src="/cleaner/server-language.js?v=2"></script>
 </body>
 </html>

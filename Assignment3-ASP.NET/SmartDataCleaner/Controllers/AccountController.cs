@@ -153,11 +153,22 @@ namespace SmartDataCleaner.Controllers
             return Redirect("/cleaner/login.html");
         }
 
+        [HttpGet]
+        [AllowAnonymous]
+        public IActionResult Status()
+        {
+            Response.Headers.CacheControl = "no-store";
+            return Json(new { signedIn = User.Identity?.IsAuthenticated == true, name = User.Identity?.Name });
+        }
+
         [Authorize]
         [HttpGet]
-        public IActionResult Welcome()
+        public IActionResult Welcome([FromServices] CleaningDatabase cleaningDatabase)
         {
-            return View();
+            if (!int.TryParse(User.FindFirstValue(ClaimTypes.NameIdentifier), out int userId))
+                return Challenge();
+
+            return View(cleaningDatabase.Search(userId, ""));
         }
 
     }
