@@ -23,9 +23,9 @@ function updateAboutToggle() {
 
     if (button) {
         if (isAboutExtraShowing()) {
-            button.value = isArabic ? "إظهار أقل" : "Show Less";
+            button.value = isArabic ? "إخفاء التفاصيل" : "Hide details";
         } else {
-            button.value = isArabic ? "إظهار المزيد" : "Show More";
+            button.value = isArabic ? "تفاصيل المشروع" : "Project details";
         }
     }
 }
@@ -50,19 +50,27 @@ window.addEventListener("DOMContentLoaded", updateAboutToggle);
 
 
 
-function changeImage() {
+function updatePreview() {
     var image = document.getElementById("dynamicImage");
     var button = document.getElementById("changeImageButton");
+    var state = document.getElementById("previewState");
     var isArabic = document.documentElement.lang === "ar";
+    var cleaned = image.dataset.cleaned === "yes";
 
-    if (image.getAttribute("src") === "cleaner.jpg") {
-        image.src = "data-preview.svg";
-        button.textContent = isArabic ? "الصورة الأصلية" : "Original Image";
-    } else {
-        image.src = "cleaner.jpg";
-        button.textContent = isArabic ? "تغيير الصورة" : "Change Image";
-    }
+    image.src = cleaned ? "data-cleaned.svg?v=11" : "data-preview.svg?v=11";
+    image.alt = cleaned
+        ? (isArabic ? "بيانات بعد إزالة الصف الناقص والمكرر وتصحيح المسافات." : "Sample spreadsheet after removing the incomplete and duplicate rows and trimming spaces.")
+        : (isArabic ? "بيانات تحتوي على مدينة مفقودة وصف مكرر ومسافات زائدة." : "Sample spreadsheet with a missing city, a duplicate row and extra spaces.");
+    state.textContent = cleaned
+        ? (isArabic ? "بعد التنظيف" : "After cleaning")
+        : (isArabic ? "قبل التنظيف" : "Before cleaning");
+    button.textContent = cleaned
+        ? (isArabic ? "عرض البيانات الأصلية" : "Show original data")
+        : (isArabic ? "عرض البيانات المنظفة" : "Show cleaned data");
 }
 
-
-
+function changeImage() {
+    var image = document.getElementById("dynamicImage");
+    image.dataset.cleaned = image.dataset.cleaned === "yes" ? "no" : "yes";
+    updatePreview();
+}
