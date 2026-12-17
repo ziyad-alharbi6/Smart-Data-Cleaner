@@ -4,111 +4,13 @@
 
 <head>
     <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Smart Data Cleaner</title>
-    <link rel="stylesheet" type="text/css" href="style.css">
-</head>
-
-<body>
-
-<header>
-    <div class="top-bar">
-        <select id="languageSelect" class="language-select" onchange="changeLanguageFromSelect()">
-            <option value="en">English</option>
-            <option value="ar">العربية</option>
-        </select>
-
-        <a href="login.html" id="loginLink">Login</a>
-    </div>
-
-    <h1 id="mainTitle">Smart Data Cleaner</h1>
-    <p id="subtitle">Clean your data easily.</p>
-
-    <nav>
-        <a href="index.html" id="homeLink">Home</a>
-    </nav>
-</header>
-
-<main>
-
-    <section class="results-box">
-
-        <h2 id="resultsTitle">Analysis Results</h2>
-
-        <p id="fileName">File name: test.xlsx</p>
-
-        <h3 id="summaryTitle">Dataset Summary</h3>
-
-        <p id="rowsLabel">Total Rows: 0</p>
-        <p id="columnsLabel">Total Columns: 0</p>
-
-        <h3 id="issuesTitle">Issues Detected</h3>
-
-        <button type="button"
-                id="detailsButton"
-                onclick="toggleDetails()">
-            Hide Details
-        </button>
-
-        <div id="detailsSection">
-
-            <table border="1">
-
-                <tr>
-                    <th id="issueType">Issue Type</th>
-                    <th id="countTitle">Count</th>
-                </tr>
-
-                <tr id="row-missing">
-                    <td id="missingLabel">Missing Values</td>
-                    <td id="missingCount">0</td>
-                </tr>
-
-                <tr id="row-duplicates">
-                    <td id="duplicateLabel">Duplicate Rows</td>
-                    <td id="duplicateCount">0</td>
-                </tr>
-
-                <tr id="row-formatting">
-                    <td id="formatLabel">Formatting Issues</td>
-                    <td id="formattingCount">0</td>
-                </tr>
-
-                <tr id="row-spaces">
-                    <td id="spacesLabel">Extra Spaces</td>
-                    <td id="spacesCount">0</td>
-                </tr>
-
-            </table>
-
-        </div>
-
-        <br>
-
-        <input type="button"
-               id="cleanButton"
-               value="Clean Data"
-               onclick="cleanData()">
-
-        <p id="statusMessage"></p>
-
-    </section>
-
-</main>
-
-<footer>
-    <p>© 2026 Smart Data Cleaner</p>
-</footer>
-
-
-<script src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js"></script>
-<script src="language.js"></script>
-<script src="data.js"></script>
-
-
-</body>
+    <link rel="icon" type="image/svg+xml" href="/cleaner/favicon.svg">
+    <link rel="stylesheet" type="text/css" href="style.css?v=16">
 <style>
 .results-box {
-    width: 1100px;
+    width: var(--workspace);
 }
 
 #datasetPreview [hidden] {
@@ -131,7 +33,7 @@
 .preview-table-wrap {
     overflow: auto;
     max-height: 500px;
-    border: 1px solid #cbd5e1;
+    border: 1px solid var(--line);
 }
 
 .results-box .dataset-preview {
@@ -154,13 +56,13 @@
 }
 
 .results-box .dataset-preview tbody th {
-    background: #f1f5f9;
-    color: #334155;
+    background: var(--subtle);
+    color: var(--muted);
 }
 
 .results-box .dataset-preview td {
-    background: white;
-    color: #172033;
+    background: var(--surface);
+    color: var(--ink);
 }
 
 .preview-tag {
@@ -174,26 +76,26 @@
 
 .preview-missing,
 .results-box td.preview-missing {
-    background: #fee2e2;
-    color: #7f1d1d;
+    background: var(--issue-missing);
+    color: var(--issue-missing-text);
 }
 
 .preview-duplicates,
 .results-box td.preview-duplicates {
-    background: #ede9fe;
-    color: #4c1d95;
+    background: var(--issue-duplicate);
+    color: var(--issue-duplicate-text);
 }
 
 .preview-formatting,
 .results-box td.preview-formatting {
-    background: #ffedd5;
-    color: #7c2d12;
+    background: var(--issue-format);
+    color: var(--issue-format-text);
 }
 
 .preview-spaces,
 .results-box td.preview-spaces {
-    background: #fef9c3;
-    color: #713f12;
+    background: var(--issue-space);
+    color: var(--issue-space-text);
 }
 
 .dataset-preview .preview-cell-value {
@@ -212,12 +114,12 @@
 }
 
 .dataset-preview button:focus-visible {
-    outline: 3px solid #0f766e;
+    outline: 3px solid var(--green);
 }
 
 .preview-policy,
 #previewCellDetails {
-    background: #f0fdfa;
+    background: var(--green-light);
     padding: 12px;
     line-height: 1.8;
     overflow-wrap: anywhere;
@@ -229,6 +131,121 @@ input[type="button"]:disabled {
     cursor: not-allowed;
 }
 </style>
+    <style>html.language-pending body, #loginLink[data-account-pending] { visibility: hidden; }</style>
+    <script>
+        // Prevent an English/LTR flash while the page is translated.
+        document.documentElement.classList.add("language-pending");
+        try {
+            var saved = sessionStorage.getItem("siteLanguage");
+            if (saved === "ar" || saved === "en") {
+                document.documentElement.lang = saved;
+                document.documentElement.dir = saved === "ar" ? "rtl" : "ltr";
+            }
+        } catch (error) {}
+        // Fail open if the translation script cannot load.
+        setTimeout(function () {
+            document.documentElement.classList.remove("language-pending");
+        }, 3000);
+    </script>
+</head>
+
+<body>
+
+<a class="skip-link" href="#mainContent" id="skipLink">Skip to content</a>
+<header>
+    <a class="brand" href="/cleaner/index.html"><h1 id="mainTitle">Smart Data Cleaner</h1></a>
+    <nav>
+        <a href="index.html" id="homeLink" aria-current="page">Clean data</a>
+        <a href="/Records" id="recordsLink">History</a>
+        <a href="about.html" id="aboutPageLink">About</a>
+    </nav>
+    <div class="top-bar">
+        <select id="languageSelect" class="language-select" aria-label="Language" onchange="changeLanguageFromSelect()">
+            <option value="en">English</option><option value="ar">العربية</option>
+        </select>
+        <a href="/Account/Welcome" id="loginLink" data-account-pending>Account</a>
+    </div>
+</header>
+
+<main tabindex="-1" id="mainContent">
+
+    <section class="results-box">
+    <div class="workflow-tabs" id="resultSteps" aria-label="Cleaning workflow">
+        <div class="workflow-tab done"><span class="step-number">1</span><span id="workflowStep1">Upload</span></div>
+        <div class="workflow-tab current" aria-current="step"><span class="step-number">2</span><span id="workflowStep2">Review</span></div>
+        <div class="workflow-tab"><span class="step-number">3</span><span id="workflowStep3">Clean</span></div>
+    </div>
+
+        <h2 id="resultsTitle">Review results</h2>
+
+        <p id="fileName">File name: —</p>
+
+<div class="results-overview">
+<section class="result-summary-panel">
+        <h3 id="summaryTitle">File overview</h3>
+
+        <div class="dataset-summary">
+<p id="rowsLabel">Total Rows: 0</p>
+<p id="columnsLabel">Total Columns: 0</p>
+</div>
+
+</section>
+<section class="result-issues-panel">
+<div class="result-issues-heading">
+        <h3 id="issuesTitle">Detected issues</h3>
+
+        <button type="button"
+                id="detailsButton" aria-controls="detailsSection" aria-expanded="true"
+                onclick="toggleDetails()">
+            Hide Details
+        </button>
+
+</div>
+        <div id="detailsSection">
+
+            <table border="1">
+
+                <tr>
+                    <th id="issueType">Issue</th>
+                    <th id="countTitle">Count</th>
+                </tr>
+
+                <tr id="row-missing">
+                    <td id="missingLabel">Missing values</td>
+                    <td id="missingCount">0</td>
+                </tr>
+
+                <tr id="row-duplicates">
+                    <td id="duplicateLabel">Duplicate rows</td>
+                    <td id="duplicateCount">0</td>
+                </tr>
+
+                <tr id="row-formatting">
+                    <td id="formatLabel">Mixed data types</td>
+                    <td id="formattingCount">0</td>
+                </tr>
+
+                <tr id="row-spaces">
+                    <td id="spacesLabel">Extra spaces</td>
+                    <td id="spacesCount">0</td>
+                </tr>
+
+            </table>
+
+        </div>
+
+</section>
+</div>
+
+
+        <input type="button"
+               id="cleanButton"
+               value="Clean &amp; download"
+               onclick="cleanData()">
+
+        <p id="statusMessage" role="status"></p>
+        <p id="historyStatus" role="status"></p>
+
 
 <section id="datasetPreview">
     <h3 id="previewTitle"></h3>
@@ -259,6 +276,22 @@ input[type="button"]:disabled {
 
     <p id="previewPolicy" class="preview-policy"></p>
 </section>
+    </section>
+
+</main>
+
+<footer><p>© 2026 Smart Data Cleaner</p></footer>
+
+
+<script defer src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js"></script>
+
+<script src="data.js?v=15"></script>
+
+
+
+
+
+
 
 <script>
 var previewRows = [];
@@ -437,12 +470,12 @@ function showDataPreview() {
     var clean = previewElement("cleanButton");
 
     previewElement("previewTitle").textContent = previewText(
-        "Review your file before correcting it",
-        "راجع ملفك قبل تصحيح الأخطاء"
+        "Dataset preview",
+        "معاينة البيانات"
     );
 
     previewElement("previewHelp").textContent = previewText(
-        "First worksheet; start at A1 with a header row. Select a colored cell to see why. Only selected checks are highlighted.",
+        "First worksheet only. Select a highlighted cell to see the issue.",
         "معاينة الورقة الأولى؛ ابدأ من A1 مع صف للعناوين. اضغط على الخلية الملوّنة لمعرفة السبب. تظهر الفحوصات المختارة فقط."
     );
 
@@ -472,14 +505,14 @@ function showDataPreview() {
     clean.disabled = !ready;
 
     clean.value = previewText(
-        "Correct selected issues and download",
-        "تصحيح المشاكل المختارة وتنزيل الملف"
+        "Clean & download",
+        "تنظيف وتنزيل"
     );
 
     previewElement("previewEmpty").hidden = ready;
 
     previewElement("previewEmpty").textContent = previewText(
-        "No readable data or checks. Return to Home and upload the file again.",
+        "No readable data or checks. Return to Clean data and upload a file.",
         "لا توجد بيانات قابلة للعرض أو فحوصات مختارة. ارجع للرئيسية وارفع الملف مرة أخرى."
     );
 
@@ -487,9 +520,9 @@ function showDataPreview() {
     previewElement("previewPagination").hidden = !ready;
 
    previewElement("previewPolicy").textContent = previewText(
-    "When you click the correction button, we’ll fix the issues based on your selected options: remove extra spaces, convert values to numbers or text to match each column, and remove incomplete or duplicate rows. If text can’t be converted to a number, the cell will be left blank. Your original file stays unchanged. The new file includes data from the first sheet only, without the other sheets, formulas, or formatting.",
+    "Only selected checks are applied. Incomplete or duplicate rows may be removed, and unconvertible values may be left blank. Your original file is unchanged. The download contains first-sheet values only, without formulas, formatting or other sheets.",
 
-    "بعد ما تضغط زر التصحيح، بنصلح المشاكل حسب الخيارات اللي اخترتها: نشيل المسافات الزائدة، ونضبط القيم لتكون أرقامًا أو نصوصًا بما يناسب كل عمود، ونحذف الصفوف الناقصة أو المكررة. إذا ما قدرنا نحوّل نص إلى رقم، بنترك الخلية فارغة. ملفك الأصلي يبقى مثل ما هو. الملف الجديد يحتوي بيانات الشيت الأول فقط، بدون باقي الشيتات أو المعادلات أو التنسيقات."
+    "يتم تصحيح المشكلات وفق الفحوصات المختارة. قد تُحذف الصفوف الناقصة أو المكررة، وتُترك القيم غير القابلة للتحويل فارغة. يبقى الملف الأصلي دون تغيير. يحتوي الملف الناتج على بيانات الورقة الأولى فقط، دون المعادلات أو التنسيقات أو الأوراق الأخرى."
 );
 
     previewElement("previewCellDetails").textContent = previewText(
@@ -708,10 +741,7 @@ function startDataPreview() {
         changePreviewPage(1);
     };
 
-    previewElement("languageSelect").addEventListener(
-        "change",
-        showDataPreview
-    );
+    document.addEventListener("siteLanguageChanged", showDataPreview);
 
     window.addEventListener("DOMContentLoaded", showDataPreview);
     window.addEventListener("pageshow", showDataPreview);
@@ -721,4 +751,6 @@ function startDataPreview() {
 
 startDataPreview();
 </script>
+<script src="language.js?v=15"></script>
+</body>
 </html>
