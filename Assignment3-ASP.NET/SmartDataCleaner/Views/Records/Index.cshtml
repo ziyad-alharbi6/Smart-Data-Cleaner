@@ -1,71 +1,123 @@
 @model List<SmartDataCleaner.Models.CleaningRecord>
 @{
     Layout = null;
+    bool ar = Context.Request.Cookies["SiteLanguage"] == "ar";
+    string T(string en, string arabic) => ar ? arabic : en;
+    var success = TempData["Success"] as string;
+    var error = TempData["Error"] as string;
+    string successText = success switch {
+        "added" => T("Record added successfully.", "تمت إضافة السجل بنجاح."),
+        "updated" => T("Record updated successfully.", "تم تعديل السجل بنجاح."),
+        "deleted" => T("Record deleted successfully.", "تم حذف السجل بنجاح."),
+        _ => ""
+    };
 }
 <!DOCTYPE html>
-<html lang="en">
+<html lang="@(ar ? "ar" : "en")" dir="@(ar ? "rtl" : "ltr")">
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Cleaning Records - Smart Data Cleaner</title>
-    <link rel="stylesheet" href="/cleaner/style.css">
-    <style>
-        .record-form { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
-        .record-list { width: 100%; border-collapse: collapse; margin-top: 16px; }
-        .record-list td, .record-list th { padding: 10px; border-bottom: 1px solid #ccc; text-align: left; }
-    </style>
+    <title>@T("History", "السجل") - Smart Data Cleaner</title>
+    <link rel="icon" type="image/svg+xml" href="/cleaner/favicon.svg">
+    <link rel="stylesheet" href="/cleaner/style.css?v=16">
+    <link rel="stylesheet" href="/cleaner/records.css?v=10">
 </head>
 <body>
+<a class="skip-link" href="#mainContent">@T("Skip to content", "انتقل إلى المحتوى")</a>
 <header>
-    <h1>Smart Data Cleaner</h1>
-    <nav><a href="/cleaner/index.html">Home</a> | <a href="/cleaner/about.html">About Us</a></nav>
+    <a class="brand" href="/cleaner/index.html"><h1>@T("Smart Data Cleaner", "منظف البيانات الذكي")</h1></a>
+    <nav>
+        <a href="/cleaner/index.html">@T("Clean data", "تنظيف البيانات")</a>
+        <a href="/Records" aria-current="page">@T("History", "السجل")</a>
+        <a href="/cleaner/about.html">@T("About", "عن المشروع")</a>
+    </nav>
+    <div class="top-bar">
+        <select class="language-select" aria-label="@T("Language", "اللغة")" onchange="changePageLanguage(this.value)">
+            <option value="en" selected="@(!ar)">English</option>
+            <option value="ar" selected="@ar">العربية</option>
+        </select>
+        <a href="/Account/Welcome">@User.Identity?.Name</a></div>
 </header>
-<main class="box">
-    <h2>Cleaning Records</h2>
-    <form asp-controller="Records" asp-action="Add" method="post" class="record-form">
-        <label for="fileName">File name:</label>
-        <input id="fileName" name="fileName" required maxlength="200">
-        <label for="notes">Notes:</label>
-        <input id="notes" name="notes" maxlength="1000">
-        <button type="submit">Save record</button>
-    </form>
-    <hr>
-    <form asp-controller="Records" asp-action="Index" method="get" class="record-form">
-        <label for="search">Search:</label>
-        <input id="search" name="search" value="@ViewBag.Search">
-        <button type="submit">Search</button>
-        <a href="/Records">Show all</a>
-    </form>
-    <table class="record-list">
-        <thead><tr><th>ID</th><th>File name and notes</th><th>Delete</th></tr></thead>
-        <tbody>
-        @foreach (var record in Model)
+<main tabindex="-1" id="mainContent" class="box records-page">
+    <p id="preferenceError" class="record-error" role="alert" hidden>@T("Unable to save language. Try again.", "تعذر حفظ اللغة. حاول مرة أخرى.")</p>
+    <div class="records-heading"><h2>@T("Cleaning history", "سجل التنظيف")</h2>
+    </div>
+    @if (successText != "") { <p class="record-message" role="status">@successText</p> }
+    @if (error != null) { <p class="record-error" role="alert">@T("Enter a valid file name and notes.", "أدخل اسم ملف وملاحظات صالحة.")</p> }
+
+    <section class="records-section">
+        <h3>@T("Add record", "إضافة سجل")</h3>
+        <form asp-action="Add" method="post" class="record-form">
+            <div class="record-field">
+                <label for="fileName">@T("File name", "اسم الملف")</label>
+                <input id="fileName" name="fileName" placeholder="sales.xlsx" required maxlength="200">
+            </div>
+            <div class="record-field">
+                <label for="notes">@T("Notes (optional)", "ملاحظات (اختياري)")</label>
+                <input id="notes" name="notes" maxlength="1000">
+            </div>
+            <button type="submit">@T("Save record", "حفظ السجل")</button>
+        </form>
+    </section>
+
+    <section class="records-section">
+        <h3>@T("Search and manage records", "البحث وإدارة السجلات")</h3>
+        <form asp-action="Index" method="get" class="record-search">
+            <div class="record-field">
+                <label for="search">@T("Search files or notes", "البحث باسم الملف أو الملاحظات")</label>
+                <input id="search" name="search" value="@ViewBag.Search">
+            </div>
+            <div class="record-field">
+                <label for="sort">@T("Sort", "الترتيب")</label>
+                <select id="sort" name="sort">
+                    <option value="newest" selected="@(ViewBag.Sort == "newest")">@T("Newest first", "الأحدث أولاً")</option>
+                    <option value="oldest" selected="@(ViewBag.Sort == "oldest")">@T("Oldest first", "الأقدم أولاً")</option>
+                </select>
+            </div>
+            <button type="submit">@T("Search", "بحث")</button>
+            <a class="record-reset" href="/Records">@T("Clear search", "عرض الكل")</a>
+        </form>
+        <div class="record-summary" role="status">
+            <div><strong>@Model.Count</strong><span>@T("Records found", "السجلات المطابقة")</span></div>
+        </div>
+        @if (Model.Count == 0)
         {
-            <tr>
-                <td>@record.Id</td>
-                <td>
-                    <form asp-controller="Records" asp-action="Update" method="post" class="record-form">
-                        <input type="hidden" name="id" value="@record.Id">
-                        <input name="fileName" aria-label="File name" value="@record.FileName" required maxlength="200">
-                        <input name="notes" aria-label="Notes" value="@record.Notes" maxlength="1000">
-                        <button type="submit">Update</button>
-                    </form>
-                </td>
-                <td>
-                    <form asp-controller="Records" asp-action="Delete" method="post">
-                        <input type="hidden" name="id" value="@record.Id">
-                        <button type="submit">Delete</button>
-                    </form>
-                </td>
-            </tr>
+            <p class="record-empty">@T("No cleaning records found.", "لا توجد سجلات تنظيف.")</p>
         }
-        </tbody>
-    </table>
-    @if (Model.Count == 0)
-    {
-        <p>No cleaning records found.</p>
-    }
+        else
+        {
+            <div class="record-table-wrap">
+                <table class="record-list">
+                    <thead><tr><th scope="col">ID</th><th scope="col">@T("File name", "اسم الملف")</th><th scope="col">@T("Notes", "ملاحظات")</th><th scope="col">@T("Fixes", "عمليات التنظيف")</th><th scope="col">@T("Date (UTC)", "التاريخ (UTC)")</th><th scope="col">@T("Actions", "إدارة")</th></tr></thead>
+                    <tbody>
+                    @foreach (var record in Model)
+                    {
+                        var formId = $"update-{record.Id}";
+                        <tr>
+                            <td data-label='ID'>@record.Id</td>
+                            <td data-label='@T("File name", "اسم الملف")'><input name="fileName" form="@formId" aria-label="@T("File name", "اسم الملف")" value="@record.FileName" required maxlength="200"></td>
+                            <td data-label='@T("Notes", "ملاحظات")'><textarea name="notes" form="@formId" aria-label="@T("Notes", "ملاحظات")" rows="2" maxlength="1000">@record.Notes</textarea></td>
+                            <td data-label='@T("Fixes", "عمليات التنظيف")'>@(record.IssuesFixed?.ToString() ?? "—")</td>
+                            <td data-label='@T("Date (UTC)", "التاريخ (UTC)")'><span dir="ltr">@record.CreatedAt</span></td>
+                            <td data-label='@T("Actions", "إدارة")'><div class="record-actions">
+                                <form id="@formId" asp-action="Update" method="post">
+                                    <input type="hidden" name="id" value="@record.Id">
+                                    <button type="submit">@T("Save", "تعديل")</button>
+                                </form>
+                                <form asp-action="Delete" method="post" onsubmit="return confirm(this.dataset.confirm)" data-confirm="@T("Delete this record?", "هل تريد حذف هذا السجل؟")">
+                                    <input type="hidden" name="id" value="@record.Id">
+                                    <button type="submit" class="record-delete">@T("Delete", "حذف")</button>
+                                </form>
+                            </div></td>
+                        </tr>
+                    }
+                    </tbody>
+                </table>
+            </div>
+        }
+    </section>
 </main>
-<footer><p>Smart Data Cleaner</p></footer>
+<footer><p>© 2026 Smart Data Cleaner</p></footer>
+<script src="/cleaner/server-language.js?v=2"></script>
 </body>
 </html>
