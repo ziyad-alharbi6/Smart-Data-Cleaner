@@ -57,7 +57,7 @@ function updatePreview() {
     var isArabic = document.documentElement.lang === "ar";
     var cleaned = image.dataset.cleaned === "yes";
 
-    image.src = cleaned ? "data-cleaned.svg?v=11" : "data-preview.svg?v=11";
+    image.src = cleaned ? "/cleaner/images/data-cleaned.svg?v=11" : "/cleaner/images/data-preview.svg?v=11";
     image.alt = cleaned
         ? (isArabic ? "بيانات بعد إزالة الصف الناقص والمكرر وتصحيح المسافات." : "Sample spreadsheet after removing the incomplete and duplicate rows and trimming spaces.")
         : (isArabic ? "بيانات تحتوي على مدينة مفقودة وصف مكرر ومسافات زائدة." : "Sample spreadsheet with a missing city, a duplicate row and extra spaces.");

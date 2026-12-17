@@ -16,9 +16,9 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>@T("Account", "الحساب") - Smart Data Cleaner</title>
-    <link rel="icon" type="image/svg+xml" href="/cleaner/favicon.svg">
-    <link rel="stylesheet" href="/cleaner/style.css?v=16">
-    <link rel="stylesheet" href="/cleaner/account.css?v=10">
+    <link rel="icon" type="image/svg+xml" href="/cleaner/images/favicon.svg">
+    <link rel="stylesheet" href="/cleaner/css/style.css?v=16">
+    <link rel="stylesheet" href="/cleaner/css/account.css?v=10">
 </head>
 <body class="dashboard-body">
 <a class="skip-link" href="#mainContent">@T("Skip to content", "انتقل إلى المحتوى")</a>
@@ -73,7 +73,7 @@
             @if (latest.Count == 0)
             {
                 <div class="dashboard-empty">
-                    <img src="/cleaner/file-mark.svg" width="32" height="36" alt="">
+                    <img src="/cleaner/images/file-mark.svg" width="32" height="36" alt="">
                     <strong>@T("No records yet", "لا توجد سجلات بعد")</strong>
                     <p>@T("Analyze and clean an Excel file to start your history.", "حلل ملف Excel ونظفه لبدء سجلك.")</p>
                     <a href="/cleaner/index.html">@T("Choose an Excel file", "اختر ملف Excel")</a>
@@ -88,7 +88,7 @@
                         @foreach (var record in latest)
                         {
                             <tr>
-                                <td data-label='@T("File", "الملف")'><div class="dash-file"><img src="/cleaner/file-mark.svg" alt="" width="20" height="23"><span>@record.FileName</span></div></td>
+                                <td data-label='@T("File", "الملف")'><div class="dash-file"><img src="/cleaner/images/file-mark.svg" alt="" width="20" height="23"><span>@record.FileName</span></div></td>
                                 <td data-label='@T("Source", "المصدر")'><span class="record-source @(record.IssuesFixed.HasValue ? "source-cleaned" : "source-manual")">@(record.IssuesFixed.HasValue ? T("Cleaning result", "نتيجة تنظيف") : T("Manual record", "سجل يدوي"))</span></td>
                                 <td data-label='@T("Actions", "الإجراءات")'>@(record.IssuesFixed?.ToString() ?? "—")</td>
                                 <td data-label='@T("Saved (UTC)", "تاريخ الحفظ (UTC)")'><span dir="ltr" class="dash-date">@record.CreatedAt</span></td>
@@ -104,7 +104,7 @@
             <section class="dashboard-panel dashboard-profile-panel">
                 <h3>@T("Profile", "الملف الشخصي")</h3>
                 <div class="dashboard-profile">
-                    <div class="dashboard-avatar"><img src="/cleaner/profile.svg" alt="" width="30" height="30"></div>
+                    <div class="dashboard-avatar"><img src="/cleaner/images/profile.svg" alt="" width="30" height="30"></div>
                     <div><strong>@displayName</strong><p><span dir="ltr">@email</span></p></div>
                 </div>
                 <form action="/Account/Logout" method="post" class="dashboard-logout">
@@ -116,6 +116,6 @@
     </div>
 </main>
 <footer><p>© 2026 Smart Data Cleaner</p></footer>
-<script src="/cleaner/server-language.js?v=2"></script>
+<script src="/cleaner/js/server-language.js?v=2"></script>
 </body>
 </html>
