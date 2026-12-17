@@ -3,76 +3,92 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Login - Smart Data Cleaner</title>
-    <link rel="stylesheet" href="style.css">
+    <title>Sign in - Smart Data Cleaner</title>
+    <link rel="icon" type="image/svg+xml" href="/cleaner/favicon.svg">
+    <link rel="stylesheet" href="style.css?v=16">
+    <style>html.language-pending body, #loginLink[data-account-pending] { visibility: hidden; }</style>
+    <script>
+        // Prevent an English/LTR flash while the page is translated.
+        document.documentElement.classList.add("language-pending");
+        try {
+            var saved = sessionStorage.getItem("siteLanguage");
+            if (saved === "ar" || saved === "en") {
+                document.documentElement.lang = saved;
+                document.documentElement.dir = saved === "ar" ? "rtl" : "ltr";
+            }
+        } catch (error) {}
+        // Fail open if the translation script cannot load.
+        setTimeout(function () {
+            document.documentElement.classList.remove("language-pending");
+        }, 3000);
+    </script>
 </head>
 <body>
 
+<a class="skip-link" href="#mainContent" id="skipLink">Skip to content</a>
 <header>
-    <div class="top-bar">
-        <select id="languageSelect" class="language-select" onchange="changeLanguageFromSelect()">
-            <option value="en">English</option>
-            <option value="ar">العربية</option>
-        </select>
-
-        <a href="login.html" id="loginLink">Login</a>
-    </div>
-
-    <h1 id="mainTitle">Smart Data Cleaner</h1>
-    <p id="subtitle">Clean your data easily.</p>
-
+    <a class="brand" href="/cleaner/index.html"><h1 id="mainTitle">Smart Data Cleaner</h1></a>
     <nav>
-        <a href="index.html" id="homeLink">Home</a>
-        <a href="about.html" id="aboutPageLink">About Us</a>
+        <a href="index.html" id="homeLink">Clean data</a>
+        <a href="/Records" id="recordsLink">History</a>
+        <a href="about.html" id="aboutPageLink">About</a>
     </nav>
+    <div class="top-bar">
+        <select id="languageSelect" class="language-select" aria-label="Language" onchange="changeLanguageFromSelect()">
+            <option value="en">English</option><option value="ar">العربية</option>
+        </select>
+        <a href="/Account/Welcome" id="loginLink" data-account-pending>Account</a>
+    </div>
 </header>
 
+<main tabindex="-1" id="mainContent" class="auth-layout">
 <section class="login-box">
 
-    <h2 id="loginTitle">Login</h2>
+    <h2 id="loginTitle">Sign in</h2>
 
 
-    <form action="/Account/Login" method="post" onsubmit="return validateLogin()">
+    <p id="authMessage" class="form-feedback" role="status" hidden></p>
+    <form action="/Account/Login" method="post" novalidate onsubmit="return validateLogin()">
 
 
-        <label for="email" id="emailLabel">Email:</label>
+        <label for="email" id="emailLabel">Email</label>
         <br>
 
-        <input type="email" id="email" name="email"
+        <input type="email" id="email" aria-describedby="emailError" autocomplete="email" name="email"
                placeholder="Enter your email" required>
 
-        <p id="emailError" class="warning"></p>
+        <p id="emailError" class="warning" aria-live="polite"></p>
 
         <br><br>
 
-        <label for="password" id="passwordLabel">Password:</label>
+        <label for="password" id="passwordLabel">Password</label>
         <br>
 
-        <input type="password" id="password" name="password"
+        <input type="password" id="password" aria-describedby="passwordError" autocomplete="current-password" name="password"
                placeholder="Enter your password" required>
 
-        <p id="passwordError" class="warning"></p>
+        <p id="passwordError" class="warning" aria-live="polite"></p>
 
         <br><br>
 
-        <input type="submit" id="loginButton" value="Login">
+        <input type="submit" id="loginButton" value="Sign in">
 
 
     </form>
 
     <p>
         <span id="noAccountText">Don't have an account?</span>
-        <a href="signup.html" id="signupLink">Sign Up</a>
+        <a href="signup.html" id="signupLink">Create account</a>
     </p>
 
 </section>
+</main>
 
-<footer>
-    <p>© 2026 Smart Data Cleaner</p>
-</footer>
+<footer><p>© 2026 Smart Data Cleaner</p></footer>
 
-<script src="language.js"></script>
-<script src="validator.js"></script>
-<script src="antiforgery.js" defer></script>
+
+<script src="validator.js?v=15"></script>
+<script src="antiforgery.js?v=15" defer></script>
+<script src="language.js?v=15"></script>
 </body>
 </html>

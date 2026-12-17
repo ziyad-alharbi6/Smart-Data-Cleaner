@@ -14,13 +14,12 @@ function showWarning(fieldId, messageId, text) {
     var box = document.getElementById(messageId);
 
     if (field) {
-        field.style.border = "2px solid red";
+        field.setAttribute("aria-invalid", "true");
     }
 
     if (box) {
-        box.innerHTML = text;
+        box.textContent = text;
         box.style.display = "block";
-        box.style.color = "red";
     }
 }
 
@@ -29,11 +28,11 @@ function showValid(fieldId, messageId) {
     var box = document.getElementById(messageId);
 
     if (field) {
-        field.style.border = "2px solid green";
+        field.removeAttribute("aria-invalid");
     }
 
     if (box) {
-        box.innerHTML = "";
+        box.textContent = "";
         box.style.display = "none";
     }
 }
@@ -43,11 +42,11 @@ function clearWarning(fieldId, messageId) {
     var box = document.getElementById(messageId);
 
     if (field) {
-        field.style.border = "";
+        field.removeAttribute("aria-invalid");
     }
 
     if (box) {
-        box.innerHTML = "";
+        box.textContent = "";
         box.style.display = "none";
     }
 }
@@ -161,7 +160,7 @@ function checkConfirmField(fieldId, messageId) {
 function refreshOne(fieldId, messageId, checker) {
     var box = document.getElementById(messageId);
 
-    if (box && box.innerHTML !== "") {
+    if (box && box.textContent !== "") {
         checker(fieldId, messageId);
     }
 }
@@ -174,7 +173,7 @@ function refreshWarnings() {
 }
 
 function validateLogin() {
-    var email = document.getElementById("email").value;
+    var email = document.getElementById("email").value.trim();
     var password = document.getElementById("password").value;
     var ok = true;
 
@@ -206,14 +205,14 @@ function validateLogin() {
 
 
     
-if (!ok) return false;
+if (!ok) { document.querySelector("[aria-invalid=true]")?.focus(); return false; }
 return true;
 
 }
 
 function validateSignup() {
-    var name = document.getElementById("name").value;
-    var email = document.getElementById("email").value;
+    var name = document.getElementById("name").value.trim();
+    var email = document.getElementById("email").value.trim();
     var password = document.getElementById("password").value;
     var confirm = document.getElementById("confirmPassword").value;
     var ok = true;
@@ -280,8 +279,32 @@ function validateSignup() {
     }
 
     if (ok === false) {
+        document.querySelector("[aria-invalid=true]")?.focus();
         return false;
     }
 
     return true;
+}
+
+// Only fixed message codes are accepted; query values are never rendered directly.
+function showAuthFeedback() {
+    var box = document.getElementById("authMessage");
+    if (!box) return;
+    var query = new URLSearchParams(location.search);
+    var code = query.get("error");
+    var messages = {
+        invalid: ["Check the information you entered and try again.", "تحقق من البيانات المدخلة وحاول مرة أخرى."],
+        duplicate: ["An account with this email already exists.", "يوجد حساب بهذا البريد الإلكتروني بالفعل."],
+        credentials: ["Incorrect email or password.", "البريد الإلكتروني أو كلمة المرور غير صحيحة."]
+    };
+    if (Object.prototype.hasOwnProperty.call(messages, code)) {
+        box.textContent = message(messages[code][0], messages[code][1]);
+        box.className = "form-feedback is-error";
+    } else if (query.get("registered") === "1") {
+        box.textContent = message("Account created. You can now sign in.", "تم إنشاء الحساب. يمكنك تسجيل الدخول الآن.");
+        box.className = "form-feedback is-success";
+    } else {
+        return;
+    }
+    box.hidden = false;
 }

@@ -37,7 +37,7 @@ namespace SmartDataCleaner.Controllers
                 password.Length < 6 ||
                 password != confirmPassword)
             {
-                return BadRequest("Invalid registration information.");
+                return Redirect("/cleaner/signup.html?error=invalid");
             }
 
             var user = new UserAccount
@@ -57,14 +57,14 @@ namespace SmartDataCleaner.Controllers
 
             if (!created)
             {
-                return BadRequest("Email already registered.");
+                return Redirect("/cleaner/signup.html?error=duplicate");
             }
 
             // Keep the existing Session functionality
             HttpContext.Session.SetString(
                 "UserName", user.FullName);
 
-            return Redirect("/cleaner/login.html");
+            return Redirect("/cleaner/login.html?registered=1");
         }
 
         
@@ -91,7 +91,7 @@ namespace SmartDataCleaner.Controllers
             if (string.IsNullOrWhiteSpace(email) ||
                 string.IsNullOrEmpty(password))
             {
-                return BadRequest("Email and password are required.");
+                return Redirect("/cleaner/login.html?error=invalid");
             }
 
             // Find the user in the database
@@ -99,7 +99,7 @@ namespace SmartDataCleaner.Controllers
 
             if (user == null)
             {
-                return Unauthorized("Invalid email or password.");
+                return Redirect("/cleaner/login.html?error=credentials");
             }
 
             // Verify the password
@@ -110,7 +110,7 @@ namespace SmartDataCleaner.Controllers
 
             if (result == PasswordVerificationResult.Failed)
             {
-                return Unauthorized("Invalid email or password.");
+                return Redirect("/cleaner/login.html?error=credentials");
             }
 
             // Create authentication claims

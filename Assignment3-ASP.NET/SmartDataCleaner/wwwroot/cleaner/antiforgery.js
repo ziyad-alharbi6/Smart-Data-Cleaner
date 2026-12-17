@@ -39,9 +39,11 @@ document.addEventListener("DOMContentLoaded", async function () {
         console.error("Unable to prepare form security.");
 
         const message = document.createElement("p");
-        message.textContent =
-            "Unable to load the form. Please refresh the page.";
-        message.className = "warning";
+        message.textContent = document.documentElement.lang === "ar"
+            ? "تعذر تجهيز النموذج. أعد تحميل الصفحة."
+            : "Unable to load the form. Please refresh the page.";
+        message.className = "form-feedback is-error";
+        message.setAttribute("role", "alert");
 
         form.appendChild(message);
     }
